@@ -118,7 +118,8 @@ jobs:
       LYPRIO_HMAC_KEY: ${{ secrets.LYPRIO_HMAC_KEY }}
 
   build:
-    if: ${{ !inputs.windows-test-signing }}
+    # Linux checks run on Metrolist's Blacksmith runners, which forks cannot use.
+    if: ${{ !inputs.windows-test-signing && github.repository == 'MetrolistGroup/Metrolist' }}
     needs: changes
     name: Desktop
     uses: ./.github/workflows/reusable-desktop-verify.yml
