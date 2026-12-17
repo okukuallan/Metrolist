@@ -7,6 +7,9 @@
 
 package com.metrolist.shared.ui.player
 
+import com.kyant.backdrop.backdrops.layerBackdrop
+import com.kyant.backdrop.backdrops.rememberLayerBackdrop
+import com.metrolist.shared.ui.design.glass.LocalGlassBackdrop
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.BoundsTransform
@@ -93,6 +96,7 @@ import androidx.compose.material3.ToggleButton
 import androidx.compose.material3.ToggleButtonDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
@@ -172,6 +176,10 @@ import com.metrolist.shared.cast.CastState
 import com.metrolist.shared.constants.QueuePeekHeight
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.action_like
+import com.metrolist.shared.generated.resources.playing_from
+import com.metrolist.shared.generated.resources.volume
+import com.metrolist.shared.settings.SliderStyle
+import com.metrolist.shared.deviceconnect.getUserDeviceName
 import com.metrolist.shared.generated.resources.album_art
 import com.metrolist.shared.generated.resources.cast
 import com.metrolist.shared.generated.resources.collapse
@@ -1000,6 +1008,8 @@ fun PlayerScreen(
             (bottomSheetState.isExpanded && (isImmersive || uiState.isLyricsExpanded))
 
     val playerType = Settings.shared.playerType
+    // AllanK's design: the phone player's portrait layout, in place of the Modern one.
+    val allankPlayer = playerType == PlayerType.MODERN && !isTv
     // Opt-in layout that moves the top bar actions into the bottom controls.
     val playerActionsAtBottom = Settings.shared.playerActionsAtBottom && playerType != PlayerType.CLASSIC
     val usesFullscreenThumbnail = playerThumbnailStyle == PlayerThumbnailStyle.FULLSCREEN
@@ -1317,6 +1327,7 @@ fun PlayerScreen(
             val queueCollapsedBound =
                 when {
                     useLandscapeLayout -> 0.dp
+                    allankPlayer -> AllankBottomHeight + navigationBarBottomPadding
                     usesCompactQueuePeek -> QueuePeekHeight + navigationBarBottomPadding
                     else -> QueuePeekHeight + 16.dp + navigationBarBottomPadding
                 } + 1.dp
@@ -1543,6 +1554,7 @@ fun PlayerScreen(
                     }
                 }
 
+            val playerBackdrop = rememberLayerBackdrop()
             CompositionLocalProvider(
                 LocalPlayerTrackArtwork provides trackPresentation.artwork,
                 LocalPlayerControlBlendMode provides BlendMode.SrcOver.takeIf { staticFullscreenArtwork },
@@ -1550,6 +1562,8 @@ fun PlayerScreen(
                 LocalPlayerContentActive provides contentActive,
                 LocalPlayerPositionActive provides (playerContentState.isPositionActive && !queueCoversPlayer),
                 LocalPlayerBackgroundAnimating provides (contentActive && isPlaying),
+                // The player's own controls bend its cover-coloured background, not the page behind it.
+                LocalGlassBackdrop provides playerBackdrop,
             ) {
                 Box(
                     modifier =
@@ -1566,7 +1580,7 @@ fun PlayerScreen(
                     )
 
                     if (isPlayerContentVisible && !isFullscreen) {
-                        Box(Modifier.fillMaxSize()) {
+                        Box(Modifier.fillMaxSize().layerBackdrop(playerBackdrop).background(backgroundColor)) {
                             if (playerBackground == PlayerBackgroundStyle.BLURRED_ARTWORK && currentSong?.displayThumbnail != null) {
                                 PlayerBackgroundArtwork(currentSong.displayThumbnail!!, artworkCrossfade) { backgroundUrl ->
                                     PlayerBlurredArtworkBackground(
@@ -1683,17 +1697,35 @@ fun PlayerScreen(
                                             playerBackground == PlayerBackgroundStyle.ANIMATED_GRADIENT
                                     )
                                 ) {
-                                    val stops =
-                                        rememberAnimatedGradientStops(
-                                            gradientColorStops = gradientColorStops,
-                                            animate = playerBackground == PlayerBackgroundStyle.ANIMATED_GRADIENT,
+                                    if (allankPlayer && !useLandscapeLayout) {
+                                        // AllanK's phone player: a dark tone of the cover, lit from behind the artwork.
+                                        AllankCoverGlowBackdrop(
+                                            colors = gradientColorStops.map { it.second },
+                                            playing = isPlaying && LocalPlayerBackgroundAnimating.current,
+                                            glowCenterY = 0.36f,
+                                            modifier = Modifier.fillMaxSize(),
                                         )
-                                    Box(
-                                        Modifier
-                                            .fillMaxSize()
-                                            .drawBehind { drawRect(Brush.verticalGradient(colorStops = stops())) }
-                                            .background(Color.Black.copy(alpha = 0.2f)),
-                                    )
+                                    } else if (playerBackground == PlayerBackgroundStyle.ANIMATED_GRADIENT) {
+                                        // AllanK's moving mesh of the cover's colours.
+                                        AllankMeshBackdrop(
+                                            colors = gradientColorStops.map { it.second },
+                                            base = Color.Black,
+                                            moving = LocalPlayerBackgroundAnimating.current,
+                                            modifier = Modifier.fillMaxSize(),
+                                        )
+                                    } else {
+                                        val stops =
+                                            rememberAnimatedGradientStops(
+                                                gradientColorStops = gradientColorStops,
+                                                animate = false,
+                                            )
+                                        Box(
+                                            Modifier
+                                                .fillMaxSize()
+                                                .drawBehind { drawRect(Brush.verticalGradient(colorStops = stops())) }
+                                                .background(Color.Black.copy(alpha = 0.2f)),
+                                        )
+                                    }
                                 }
 
                                 if (canRenderCanvasThumbnail && renderAnimatedCover && !showVideoSurface) {
@@ -1940,11 +1972,24 @@ fun PlayerScreen(
                                             horizontalAlignment = Alignment.CenterHorizontally,
                                         ) {
                                             AnimatedVisibility(
-                                                visible = !canvasMinimalUi && !playerActionsAtBottom,
+                                                visible = !canvasMinimalUi && (!playerActionsAtBottom || allankPlayer),
                                                 enter = canvasControlsEnter,
                                                 exit = canvasControlsExit,
                                             ) {
-                                                Box(
+                                                if (allankPlayer) {
+                                                    CompositionLocalProvider(LocalContentColor provides textBackgroundColor) { AllankPlayingFrom(
+                                                        text =
+                                                            uiState.queueTitle
+                                                                ?.takeIf { it.isNotBlank() }
+                                                                ?.let { stringResource(Res.string.playing_from, it) },
+                                                        collapseLabel = stringResource(Res.string.collapse),
+                                                        onCollapse = {
+                                                            hapticManager.perform(HapticEvent.PRESS)
+                                                            onClose()
+                                                        },
+                                                        modifier = Modifier.padding(bottom = 8.dp),
+                                                    ) }
+                                                } else Box(
                                                     modifier =
                                                         Modifier
                                                             .fillMaxWidth()
@@ -2335,6 +2380,7 @@ fun PlayerScreen(
                                                 // Beside the artwork card, synced lyrics take all the height the artwork leaves.
                                                 val activeLyricsFillHeight =
                                                     showActiveLyrics &&
+                                                        !allankPlayer &&
                                                         hasTimedLyrics &&
                                                         !usesCanvasThumbnail &&
                                                         !usesFullscreenThumbnail &&
@@ -2363,7 +2409,7 @@ fun PlayerScreen(
                                                         songId = currentSong?.id,
                                                         timingOffsetMs = uiState.lyricsOffsetMs,
                                                         isPlaying = isPlaying,
-                                                        showLyrics = showActiveLyrics,
+                                                        showLyrics = showActiveLyrics && !allankPlayer,
                                                         textColor =
                                                             if (usesFullscreenThumbnail || canvasMinimalUi) {
                                                                 Color.White
@@ -2672,10 +2718,12 @@ fun PlayerScreen(
                                                         style =
                                                             if (usesCanvasThumbnail || compactLyrics) {
                                                                 MaterialTheme.typography.titleMedium
+                                                            } else if (allankPlayer) {
+                                                                MaterialTheme.typography.headlineSmall
                                                             } else {
                                                                 MaterialTheme.typography.titleLarge
                                                             },
-                                                        fontWeight = FontWeight.Bold,
+                                                        fontWeight = if (allankPlayer) FontWeight.SemiBold else FontWeight.Bold,
                                                         color = metadataColor,
                                                         maxLines = if (compactLyrics) 2 else 1,
                                                         softWrap = compactLyrics,
@@ -2752,7 +2800,22 @@ fun PlayerScreen(
                                             shrinkHorizontally(animationSpec = canvasSpatialSpec) +
                                                 fadeOut(animationSpec = canvasEffectsSpec),
                                     ) {
-                                        if (playerType == PlayerType.CLASSIC) {
+                                        if (allankPlayer) {
+                                            CompositionLocalProvider(LocalContentColor provides textBackgroundColor) { AllankTitleActions(
+                                                liked = isLiked,
+                                                likeLabel = stringResource(Res.string.action_like),
+                                                unlikeLabel = stringResource(Res.string.unlike),
+                                                moreLabel = stringResource(Res.string.more_options),
+                                                onLike = {
+                                                    hapticManager.toggle(!isLiked)
+                                                    toggleDisplayedLike()
+                                                },
+                                                onMore = {
+                                                    hapticManager.perform(HapticEvent.PRESS)
+                                                    showPlayerMenu = true
+                                                },
+                                            ) }
+                                        } else if (playerType == PlayerType.CLASSIC) {
                                             VintageClassicActionButtons(
                                                 isLyricsVisible = uiState.isLyricsVisible,
                                                 isLyricsExpanded = uiState.isLyricsExpanded,
@@ -2825,6 +2888,20 @@ fun PlayerScreen(
                                     exit = lyricsControlsExit,
                                 ) {
                                     Column {
+                                        if (allankPlayer) {
+                                            ActiveLyricsLine(
+                                                viewModel = viewModel,
+                                                lyrics = uiState.lyrics,
+                                                songId = currentSong?.id,
+                                                timingOffsetMs = uiState.lyricsOffsetMs,
+                                                isPlaying = isPlaying,
+                                                showLyrics = showActiveLyrics && !uiState.isLyricsVisible,
+                                                textColor = textBackgroundColor,
+                                                isCasting = castState.isConnected,
+                                                isBuffering = castState.isBuffering,
+                                                modifier = Modifier.fillMaxWidth().padding(top = 6.dp),
+                                            )
+                                        }
                                         Spacer(modifier = Modifier.height(12.dp))
                                         PlayerProgressSlider(
                                             viewModel = viewModel,
@@ -2836,9 +2913,15 @@ fun PlayerScreen(
                                             songId = currentSong?.id,
                                             progressColor =
                                                 metadataColor.takeIf {
-                                                    currentArtworkContrast != null && playerType == PlayerType.MODERN
+                                                    allankPlayer || (currentArtworkContrast != null && playerType == PlayerType.MODERN)
                                                 },
                                             isLive = uiState.isLive || playbackResource?.isLive == true,
+                                            allankBar = allankPlayer,
+                                            showRemaining = allankPlayer,
+                                            centerLabel =
+                                                allankQualityLabel(playbackResource?.bitrate)
+                                                    ?.takeIf { allankPlayer }
+                                                    ?.let { label -> { CompositionLocalProvider(LocalContentColor provides textBackgroundColor) { AllankQualityLabel(label) } } },
                                         )
                                     }
                                 }
@@ -2961,7 +3044,33 @@ fun PlayerScreen(
                                                     )
                                                 }
 
-                                                PlayerType.MODERN -> {
+                                                PlayerType.MODERN -> if (allankPlayer) {
+                                                    CompositionLocalProvider(LocalContentColor provides textBackgroundColor) { AllankTransport(
+                                                        isPlaying = isPlaying,
+                                                        isLoading = isPlayerLoading && contentActive && !hasVisibleVideoTransitionIndicator,
+                                                        playLabel = stringResource(Res.string.play),
+                                                        pauseLabel = stringResource(Res.string.pause),
+                                                        previousLabel = stringResource(Res.string.previous),
+                                                        nextLabel = stringResource(Res.string.next),
+                                                        onPrevious = {
+                                                            hapticManager.perform(HapticEvent.PRESS)
+                                                            viewModel.previous()
+                                                        },
+                                                        onTogglePlay = { viewModel.togglePlayPause() },
+                                                        onNext = {
+                                                            hapticManager.perform(HapticEvent.PRESS)
+                                                            viewModel.next()
+                                                        },
+                                                        animate = contentActive,
+                                                    )
+                                                    val volume by playerConnection?.volume?.collectAsState() ?: remember { mutableFloatStateOf(1f) }
+                                                    AllankVolumeBar(
+                                                        volume = volume,
+                                                        onVolumeChange = { playerConnection?.setVolume(it) },
+                                                        label = stringResource(Res.string.volume),
+                                                        modifier = Modifier.padding(vertical = 4.dp),
+                                                    ) }
+                                                } else {
                                                     PlayerPrimaryControls(
                                                         isPlaying = isPlaying,
                                                         isLoading = isPlayerLoading && contentActive,
@@ -3009,6 +3118,7 @@ fun PlayerScreen(
                                             Modifier.height(
                                                 when {
                                                     compactLyrics -> queueCollapsedBound - navigationBarBottomPadding
+                                                    allankPlayer -> AllankBottomHeight
                                                     usesCompactQueuePeek -> QueuePeekHeight
                                                     else -> QueuePeekHeight + 32.dp
                                                 },
@@ -3064,7 +3174,69 @@ fun PlayerScreen(
                                 collapsedContent = {
                                     // The collapsed bar sits on the player backdrop, not the sheet surface.
                                     PlayerControlColors(darkBackdrop = playerColorScheme.surface.luminance() < 0.5f) {
-                                        if (playerType == PlayerType.CLASSIC) {
+                                        if (allankPlayer) {
+                                            CompositionLocalProvider(LocalContentColor provides textBackgroundColor) { Column(
+                                                modifier =
+                                                    Modifier
+                                                        .fillMaxWidth()
+                                                        .padding(horizontal = 16.dp)
+                                                        .padding(top = 6.dp, bottom = navigationBarBottomPadding),
+                                            ) {
+                                                val castAvailable =
+                                                    !isListenTogetherGuest && platform.supportsCasting && Settings.shared.isPlayerCastButtonVisible
+                                                AllankBottomRow(
+                                                    lyricsLabel = stringResource(Res.string.lyrics),
+                                                    lyricsOpen = uiState.isLyricsVisible,
+                                                    onLyrics = {
+                                                        hapticManager.toggle(!uiState.isLyricsVisible)
+                                                        viewModel.setLyricsVisible(!uiState.isLyricsVisible)
+                                                    },
+                                                    queueLabel = stringResource(Res.string.queue),
+                                                    onQueue = {
+                                                        hapticManager.perform(HapticEvent.PRESS)
+                                                        openQueueSheet()
+                                                    },
+                                                    pill =
+                                                        buildList {
+                                                            if (!isListenTogetherGuest) {
+                                                                add(
+                                                                    AllankPillItem(
+                                                                        AllankIcons.Bedtime,
+                                                                        sleepTimerContentDescription(sleepTimerState),
+                                                                        sleepTimerState.isActive,
+                                                                    ) {
+                                                                        hapticManager.perform(HapticEvent.PRESS)
+                                                                        showSleepTimerDialog = true
+                                                                    },
+                                                                )
+                                                            }
+                                                            if (castAvailable) {
+                                                                add(
+                                                                    AllankPillItem(
+                                                                        if (castState.isConnected) MetrolistIcons.Filled.Cast else AllankIcons.Phone,
+                                                                        stringResource(Res.string.cast),
+                                                                        castState.isConnected,
+                                                                    ) {
+                                                                        hapticManager.perform(HapticEvent.PRESS)
+                                                                        openCastDialog()
+                                                                    },
+                                                                )
+                                                            }
+                                                        },
+                                                )
+                                                val sleepLeft =
+                                                    sleepTimerState.remainingMs
+                                                        ?.takeIf { sleepTimerState.isActive }
+                                                        ?.let(::formatSleepTimerRemaining)
+                                                AllankDeviceLine(
+                                                    text =
+                                                        castState.device?.name?.takeIf { castState.isConnected }
+                                                            ?: sleepLeft
+                                                            ?: remember { getUserDeviceName() },
+                                                    highlighted = castState.isConnected,
+                                                )
+                                            } }
+                                        } else if (playerType == PlayerType.CLASSIC) {
                                             VintageClassicBottomBar(
                                                 queueText = stringResource(Res.string.queue),
                                                 sleepTimerText = stringResource(Res.string.sleep_timer),
@@ -3357,3 +3529,6 @@ private fun FullscreenBackgroundBounds(
 
 private val MinPortraitPlayerHeight = 420.dp
 private val ArtworkBesideTitleMaxHeight = 600.dp
+
+/** The AllanK bottom row and the device line under it. */
+private val AllankBottomHeight = 112.dp

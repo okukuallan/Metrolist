@@ -1,5 +1,7 @@
 package com.metrolist.android
 
+import com.metrolist.shared.settings.ThemeMode
+import androidx.compose.foundation.isSystemInDarkTheme
 import android.annotation.SuppressLint
 import android.content.Context
 import android.content.Intent
@@ -349,7 +351,15 @@ class MainActivity : ComponentActivity() {
                     } else {
                         val tvDevice = remember { isAndroidTv() }
                         CompositionLocalProvider(LocalIsTv provides tvDevice) {
-                            MetrolistTheme {
+                            // AllanK's look from the first screen: the app's own theme setting, with the coral accent.
+                            val systemDark = isSystemInDarkTheme()
+                            val onboardingDark =
+                                when (Settings.shared.themeMode) {
+                                    ThemeMode.LIGHT -> false
+                                    ThemeMode.AUTO -> systemDark
+                                    else -> true
+                                }
+                            MetrolistTheme(darkTheme = onboardingDark, dynamicColor = Settings.shared.materialYouEnabled) {
                                 OnboardingScreen(
                                     migration = app.legacyInstallMigration,
                                     hasLegacyInstallationOverride = app.hadLegacyInstallationAtStartup,

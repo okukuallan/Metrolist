@@ -2,6 +2,10 @@
 
 package com.metrolist.desktop.ui.components
 
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.material3.LocalContentColor
+import com.metrolist.shared.ui.player.AllankTransport
+import com.metrolist.shared.ui.player.AllankSeekTrack
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.animateDpAsState
@@ -378,28 +382,22 @@ fun PlayerTransportControls(
             modifier = modifier,
         )
     } else {
-        PlayerPrimaryControls(
-            isPlaying = isPlaying,
-            isLoading = PlayerState.isPlaybackLoading,
-            playText = stringResource(Res.string.play),
-            pauseText = stringResource(Res.string.pause),
-            onSkipPrevious =
-                if (PlayerState.canSkipPrevious) {
-                    { PlayerState.skipPrevious() }
-                } else {
-                    null
-                },
-            onTogglePlay = { PlayerState.togglePlay() },
-            onSkipNext = { PlayerState.skipNext() },
-            buttonHeight = buttonHeight,
-            showLabels = showLabels,
-            sideButtonContainerColor = MaterialTheme.colorScheme.secondaryContainer,
-            sideButtonContentColor = MaterialTheme.colorScheme.onSecondaryContainer,
-            centerButtonContainerColor = MaterialTheme.colorScheme.primary,
-            centerButtonContentColor = MaterialTheme.colorScheme.onPrimary,
-            useRoundedRect = Settings.shared.useRoundedRectPlayButton,
-            modifier = modifier,
-        )
+        // AllanK's bare glyphs: rewind, a big play/pause and fast-forward, nothing behind them.
+        CompositionLocalProvider(LocalContentColor provides playerContentColor()) {
+            AllankTransport(
+                isPlaying = isPlaying,
+                isLoading = PlayerState.isPlaybackLoading,
+                playLabel = stringResource(Res.string.play),
+                pauseLabel = stringResource(Res.string.pause),
+                previousLabel = stringResource(Res.string.previous),
+                nextLabel = stringResource(Res.string.next),
+                onPrevious = { if (PlayerState.canSkipPrevious) PlayerState.skipPrevious() },
+                onTogglePlay = { PlayerState.togglePlay() },
+                onNext = { PlayerState.skipNext() },
+                modifier = modifier,
+                scale = (buttonHeight / 64.dp).coerceIn(0.6f, 1f),
+            )
+        }
     }
 }
 
@@ -670,18 +668,22 @@ fun PlayerProgressSection() {
                     else -> smoothPosition.longValue
                 }
             }
-            PlayerSlider(
-                songId = currentOccurrenceId,
-                metroTransitionState = metroTransitionState,
-                value = sampledProgress.coerceIn(0f, maxProgress),
-                valueProvider = {
+            // AllanK's seek bar: a slim track with a round dot and soft waves.
+            AllankSeekTrack(
+                fraction = {
                     when {
                         isDragging.value || pendingSeekTargetMs != null -> sliderValue.floatValue
                         duration > 0L -> (smoothPosition.longValue.toFloat() / duration.toFloat()).coerceIn(0f, maxProgress)
                         else -> 0f
                     }
                 },
-                onValueChange = {
+                buffered = {
+                    if (duration > 0L) (bufferedPosition.value.toFloat() / duration.toFloat()).coerceIn(0f, 1f) else 0f
+                },
+                playing = isPlaying,
+                enabled = canSeek && duration > 0L,
+                loading = false,
+                onDrag = {
                     if (canSeek) {
                         if (!isDragging.value) {
                             isDragging.value = true
@@ -691,7 +693,7 @@ fun PlayerProgressSection() {
                         sliderValue.floatValue = it
                     }
                 },
-                onValueChangeFinished = {
+                onRelease = {
                     if (canSeek) {
                         val targetMs = (sliderValue.floatValue * duration).toLong()
                         PlayerState.seekTo(sliderValue.floatValue)
@@ -699,20 +701,11 @@ fun PlayerProgressSection() {
                         pendingSeekTargetMs = targetMs
                     }
                 },
-                style = Settings.shared.sliderStyle,
-                isPlaying = isPlaying,
-                color = MaterialTheme.colorScheme.primary,
-                bufferedValueProvider = {
-                    if (duration > 0L) {
-                        (bufferedPosition.value.toFloat() / duration.toFloat()).coerceIn(0f, 1f)
-                    } else {
-                        0f
-                    }
-                },
-                enabled = canSeek,
+                color = playerContentColor(),
                 modifier =
                     Modifier
                         .fillMaxWidth()
+                        .height(36.dp)
                         .onSizeChanged { sliderWidthPx = it.width }
                         .semantics {
                             contentDescription = playbackPositionDescription

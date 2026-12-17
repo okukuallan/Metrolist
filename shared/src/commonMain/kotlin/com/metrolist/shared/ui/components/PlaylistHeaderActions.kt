@@ -2,7 +2,19 @@
 
 package com.metrolist.shared.ui.components
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.LocalContentColor
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import com.metrolist.shared.ui.design.glass.liquidGlass
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -49,31 +61,68 @@ fun PlaylistHeaderActions(
     onFavorite: (() -> Unit)?,
     buttonHeight: Dp,
 ) {
+    // AllanK's row: a round glass Shuffle, a wide white Play pill, and a round glass Save.
     Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        modifier = Modifier.fillMaxWidth().padding(top = 4.dp, bottom = 8.dp),
+        horizontalArrangement = Arrangement.spacedBy(14.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (showPlayback) {
-            HeaderPlaybackButtons(onPlayAll, onShuffle, playLabel, shuffleLabel, buttonHeight, Modifier.weight(1f))
+            AllankRoundGlassButton(onShuffle, shuffleLabel) {
+                Icon(MetrolistIcons.Rounded.Shuffle, null, Modifier.size(24.dp))
+            }
+            Button(
+                onClick = onPlayAll,
+                modifier = Modifier.weight(1f).height(56.dp).tvFocusHighlight(CircleShape),
+                shape = CircleShape,
+                colors =
+                    ButtonDefaults.buttonColors(
+                        containerColor = MaterialTheme.colorScheme.onSurface,
+                        contentColor = MaterialTheme.colorScheme.surface,
+                    ),
+            ) {
+                Icon(MetrolistIcons.Default.PlayArrow, null, Modifier.size(24.dp))
+                Spacer(Modifier.width(8.dp))
+                Text(playLabel, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
         } else {
             Spacer(Modifier.weight(1f))
         }
         if (onFavorite != null) {
-            ToggleButton(
-                checked = isFavorite,
-                onCheckedChange = { onFavorite() },
-                modifier = Modifier.height(buttonHeight).width(48.dp).tvFocusHighlight(CircleShape),
-                shapes = ToggleButtonDefaults.shapesFor(buttonHeight).withStaticCorners(),
-                contentPadding = PaddingValues(0.dp),
+            AllankRoundGlassButton(
+                onFavorite,
+                stringResource(if (isFavorite) Res.string.remove_from_favorites else Res.string.add_to_favorites),
             ) {
                 Icon(
                     if (isFavorite) MetrolistIcons.Filled.Favorite else MetrolistIcons.Default.FavoriteBorder,
-                    stringResource(if (isFavorite) Res.string.remove_from_favorites else Res.string.add_to_favorites),
-                    Modifier.size(20.dp),
+                    null,
+                    Modifier.size(24.dp),
+                    tint = if (isFavorite) Color(0xFFFF4F6D) else LocalContentColor.current,
                 )
             }
         }
+    }
+}
+
+/** A 56dp round glass button, as on AllanK's list pages. */
+@Composable
+internal fun AllankRoundGlassButton(
+    onClick: () -> Unit,
+    label: String,
+    modifier: Modifier = Modifier,
+    content: @Composable () -> Unit,
+) {
+    Box(
+        modifier
+            .size(56.dp)
+            .tvFocusHighlight(CircleShape)
+            .liquidGlass(CircleShape)
+            .clip(CircleShape)
+            .clickable(role = Role.Button, onClickLabel = label, onClick = onClick)
+            .semantics { contentDescription = label },
+        contentAlignment = Alignment.Center,
+    ) {
+        CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.onSurface) { content() }
     }
 }
 

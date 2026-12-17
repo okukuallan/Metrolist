@@ -2,6 +2,14 @@
 
 package com.metrolist.shared.ui.screens
 
+import com.metrolist.shared.ui.design.glass.liquidGlass
+
+import com.metrolist.shared.ui.components.AllankRoundGlassButton
+
+import androidx.compose.material3.LocalContentColor
+
+import androidx.compose.ui.semantics.Role
+
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -681,7 +689,7 @@ private fun ArtistScreenContent(
             // The list starts behind this bar, so D-pad focus search never treats it as below.
             val buttonModifier =
                 Modifier
-                    .drawBehind { drawCircle(Color.Black, alpha = 0.4f * (1f - progress)) }
+                    .liquidGlass(CircleShape)
                     .focusProperties { if (isTv) down = contentFocusRequester }
             TopAppBar(
                 title = {
@@ -1104,7 +1112,7 @@ private fun ArtistHeader(
             val pillHeight = if (useCompactControls) 48.dp else 52.dp
 
             Row(
-                horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
+                horizontalArrangement = Arrangement.spacedBy(14.dp, Alignment.CenterHorizontally),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 if (isBlocked) {
@@ -1155,66 +1163,52 @@ private fun ArtistHeader(
                         )
                     val subscribeIcon = if (isSubscribed) MetrolistIcons.Filled.Check else MetrolistIcons.Filled.Add
 
-                    if (useCompactControls) {
-                        // Phones get one row that always fits: the labeled actions share the free width
-                        // and shuffle and radio stay icon-only, so nothing is pushed into an overflow menu.
+                    if (true) { // AllanK's row on every screen size
+                        // AllanK's artist row: round glass Radio and Shuffle, a big white Play,
+                        // and a round glass Subscribe, centred under the name.
+                        val dim = Modifier.alpha(if (actionsEnabled) 1f else 0.4f)
                         Row(
-                            modifier = Modifier.weight(1f),
-                            horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween),
+                            modifier = Modifier,
+                            horizontalArrangement = Arrangement.spacedBy(14.dp, Alignment.CenterHorizontally),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
+                            AllankRoundGlassButton(
+                                onClick = { if (actionsEnabled) onMixClick() },
+                                label = radioLabel,
+                                modifier = dim.size(48.dp),
+                            ) { Icon(MetrolistIcons.Outlined.Radio, null, Modifier.size(22.dp)) }
+                            AllankRoundGlassButton(
+                                onClick = { if (actionsEnabled) onShuffleClick() },
+                                label = shuffleLabel,
+                                modifier = dim,
+                            ) { Icon(MetrolistIcons.Rounded.Shuffle, null, Modifier.size(24.dp)) }
+                            Box(
+                                Modifier
+                                    .size(76.dp)
+                                    .then(dim)
+                                    .clip(CircleShape)
+                                    .background(MaterialTheme.colorScheme.onSurface)
+                                    .clickable(enabled = actionsEnabled, role = Role.Button, onClickLabel = playLabel, onClick = onPlayAllClick),
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                Icon(MetrolistIcons.Filled.PlayArrow, playLabel, Modifier.size(40.dp), tint = MaterialTheme.colorScheme.surface)
+                            }
                             if (showSubscribe) {
-                                Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
-                                    FilledTonalButton(
-                                        onClick = onSubscribeClick,
-                                        enabled = actionsEnabled,
-                                        modifier = Modifier.fillMaxWidth().height(pillHeight),
-                                        contentPadding = pillPadding,
-                                        shapes = leadingShapes,
-                                        colors = subscribeColors,
+                                Box(contentAlignment = Alignment.Center) {
+                                    AllankRoundGlassButton(
+                                        onClick = { if (actionsEnabled) onSubscribeClick() },
+                                        label = subscribeLabel,
+                                        modifier = dim,
                                     ) {
-                                        ArtistPillLabel(subscribeIcon, subscribeLabel, FontWeight.SemiBold, fitWidth = true)
+                                        Icon(
+                                            subscribeIcon,
+                                            null,
+                                            Modifier.size(24.dp),
+                                            tint = if (isSubscribed) MaterialTheme.colorScheme.primary else LocalContentColor.current,
+                                        )
                                     }
                                     SubscribeConfetti(subscribeSuccessCount, Modifier.matchParentSize())
                                 }
-                            }
-                            Button(
-                                onClick = onPlayAllClick,
-                                enabled = actionsEnabled,
-                                modifier = Modifier.weight(1f).height(pillHeight),
-                                contentPadding = pillPadding,
-                                shapes = playShapes,
-                                colors = playColors,
-                            ) {
-                                ArtistPillLabel(MetrolistIcons.Filled.PlayArrow, playLabel, FontWeight.Bold, fitWidth = true)
-                            }
-                            FilledTonalButton(
-                                onClick = onShuffleClick,
-                                enabled = actionsEnabled,
-                                modifier = Modifier.size(pillHeight),
-                                contentPadding = PaddingValues(0.dp),
-                                shapes = middleShapes,
-                                colors = pillColors,
-                            ) {
-                                Icon(
-                                    imageVector = MetrolistIcons.Rounded.Shuffle,
-                                    contentDescription = shuffleLabel,
-                                    modifier = Modifier.size(24.dp),
-                                )
-                            }
-                            FilledTonalButton(
-                                onClick = onMixClick,
-                                enabled = actionsEnabled,
-                                modifier = Modifier.size(pillHeight),
-                                contentPadding = PaddingValues(0.dp),
-                                shapes = trailingShapes,
-                                colors = pillColors,
-                            ) {
-                                Icon(
-                                    imageVector = MetrolistIcons.Outlined.Radio,
-                                    contentDescription = radioLabel,
-                                    modifier = Modifier.size(24.dp),
-                                )
                             }
                         }
                     } else {
@@ -1328,7 +1322,13 @@ private fun ArtistHeader(
                     }
                 }
 
-                if (showInlineMenu && onMenuClick != null) {
+                if (showInlineMenu && onMenuClick != null && !isBlocked) {
+                    AllankRoundGlassButton(
+                        onClick = { if (isHeroVisible) onMenuClick() },
+                        label = stringResource(Res.string.artist_actions),
+                        modifier = Modifier.size(48.dp).navigationPopupSource(),
+                    ) { Icon(MetrolistIcons.Default.MoreHoriz, null, Modifier.size(22.dp)) }
+                } else if (showInlineMenu && onMenuClick != null) {
                     FilledTonalIconButton(
                         onClick = onMenuClick,
                         enabled = isHeroVisible,

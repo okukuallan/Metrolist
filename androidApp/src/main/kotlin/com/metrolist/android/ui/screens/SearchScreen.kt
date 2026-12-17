@@ -7,6 +7,11 @@
 
 package com.metrolist.android.ui.screens
 
+import androidx.compose.foundation.layout.size
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.clickable
+import com.metrolist.shared.ui.design.glass.liquidGlass
+
 import android.app.Activity
 import android.content.Intent
 import android.speech.RecognizerIntent
@@ -579,15 +584,18 @@ fun SearchScreen(
                         .align(Alignment.BottomEnd)
                         .padding(end = 16.dp, bottom = maxOf(imeBottomInset, floatingActionsBottomInset.value) + 16.dp),
             ) {
-                FloatingActionButton(
-                    onClick = { navigator.navigate(Screen.Recognition) },
-                    shape = RoundedCornerShape(12.dp),
-                    containerColor = MaterialTheme.colorScheme.primaryContainer,
-                    contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                androidx.compose.foundation.layout.Box(
+                    Modifier
+                        .size(56.dp)
+                        .liquidGlass(androidx.compose.foundation.shape.CircleShape)
+                        .clip(androidx.compose.foundation.shape.CircleShape)
+                        .clickable(role = androidx.compose.ui.semantics.Role.Button) { navigator.navigate(Screen.Recognition) },
+                    contentAlignment = Alignment.Center,
                 ) {
                     Icon(
                         imageVector = MetrolistIcons.Outlined.AudioCapture,
                         contentDescription = stringResource(Res.string.recognize_music),
+                        tint = MaterialTheme.colorScheme.onSurface,
                     )
                 }
             }

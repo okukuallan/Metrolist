@@ -47,6 +47,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.ToggleButton
+import androidx.compose.material3.ToggleButtonDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.Immutable
@@ -1020,6 +1021,13 @@ private fun LibraryHeader(
                                 modifier = Modifier.size(40.dp).animateWidth(interactionSource, 12.dp).tvFocusHighlight(shapes.shape),
                                 shapes = shapes,
                                 contentPadding = PaddingValues(0.dp),
+                                colors =
+                                    ToggleButtonDefaults.colors(
+                                        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                                        contentColor = MaterialTheme.colorScheme.onSurface,
+                                        checkedContainerColor = MaterialTheme.colorScheme.onSurface,
+                                        checkedContentColor = MaterialTheme.colorScheme.surface,
+                                    ),
                             ) {
                                 Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                                     Icon(icon, contentDescription = label, modifier = Modifier.size(20.dp))

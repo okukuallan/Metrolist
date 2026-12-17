@@ -7,6 +7,11 @@
 
 package com.metrolist.desktop.ui.components
 
+import com.metrolist.shared.ui.player.AllankSeekTrack
+import com.metrolist.shared.ui.player.AllankTransport
+import androidx.compose.material3.LocalContentColor
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.draw.shadow
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
@@ -484,18 +489,26 @@ private fun StandardPlayerProgress(colorScheme: ColorScheme) {
                 modifier = Modifier.widthIn(min = 52.dp),
                 textAlign = TextAlign.Center,
             )
-            PlayerSlider(
-                value = sampledProgress.coerceIn(0f, maxProgress),
-                songId = currentSongId,
-                metroTransitionState = metroTransitionState,
-                valueProvider = {
+            // AllanK's seek bar: a slim white track with a round dot and soft waves.
+            AllankSeekTrack(
+                fraction = {
                     when {
                         isDragging.value || pendingSeekTargetMs != null -> sliderValue.floatValue
                         playerDuration > 0L -> (smoothPosition.longValue.toFloat() / playerDuration.toFloat()).coerceIn(0f, maxProgress)
                         else -> 0f
                     }
                 },
-                onValueChange = {
+                buffered = {
+                    if (playerDuration > 0L) {
+                        (playerBufferedPosition.value.toFloat() / playerDuration.toFloat()).coerceIn(0f, 1f)
+                    } else {
+                        0f
+                    }
+                },
+                playing = isPlaying,
+                enabled = canSeek && playerDuration > 0L,
+                loading = false,
+                onDrag = {
                     if (canSeek) {
                         if (!isDragging.value) {
                             isDragging.value = true
@@ -505,26 +518,16 @@ private fun StandardPlayerProgress(colorScheme: ColorScheme) {
                         sliderValue.floatValue = it
                     }
                 },
-                onValueChangeFinished = {
-                    if (canSeek) {
+                onRelease = {
+                    if (canSeek && isDragging.value) {
                         val targetMs = (sliderValue.floatValue * playerDuration).toLong()
                         PlayerState.seekTo(sliderValue.floatValue)
                         isDragging.value = false
                         pendingSeekTargetMs = targetMs
                     }
                 },
-                style = Settings.shared.sliderStyle,
-                isPlaying = isPlaying,
-                color = colorScheme.primary,
-                modifier = Modifier.weight(1f).onSizeChanged { sliderWidthPx = it.width },
-                bufferedValueProvider = {
-                    if (playerDuration > 0L) {
-                        (playerBufferedPosition.value.toFloat() / playerDuration.toFloat()).coerceIn(0f, 1f)
-                    } else {
-                        0f
-                    }
-                },
-                enabled = canSeek,
+                color = colorScheme.onSurface,
+                modifier = Modifier.weight(1f).height(36.dp).onSizeChanged { sliderWidthPx = it.width },
             )
             Text(
                 text = formatDuration(playerDuration),
@@ -567,7 +570,11 @@ fun StandardBottomPlayer(
             Modifier
                 .fillMaxWidth()
                 .cursorContextMenu(playerMenu)
-                .background(colorScheme.surfaceContainer),
+                // AllanK's player floats as a rounded bar over the window's foot.
+                .padding(start = 12.dp, end = 12.dp, top = 4.dp, bottom = 10.dp)
+                .shadow(18.dp, RoundedCornerShape(26.dp), ambientColor = Color.Black.copy(alpha = 0.35f), spotColor = Color.Black.copy(alpha = 0.35f))
+                .clip(RoundedCornerShape(26.dp))
+                .background(colorScheme.surfaceContainerHigh),
     ) {
         Column(modifier = Modifier.fillMaxWidth()) {
             StandardPlayerProgress(colorScheme)
@@ -1159,6 +1166,23 @@ private fun StandardBottomPlayerControls(
                                 },
                         ),
                 )
+            } else if (Settings.shared.playerType == PlayerType.MODERN) {
+                // AllanK's bare glyphs: rewind, play/pause, fast-forward, no buttons behind them.
+                CompositionLocalProvider(LocalContentColor provides colorScheme.onSurface) {
+                    AllankTransport(
+                        isPlaying = isPlaying,
+                        isLoading = isLoading,
+                        playLabel = stringResource(Res.string.play),
+                        pauseLabel = stringResource(Res.string.pause),
+                        previousLabel = stringResource(Res.string.previous),
+                        nextLabel = stringResource(Res.string.next),
+                        onPrevious = { onSkipPrevious?.invoke() },
+                        onTogglePlay = { PlayerState.togglePlay() },
+                        onNext = { PlayerState.skipNext() },
+                        scale = if (isCompact) 0.5f else 0.62f,
+                        fill = false,
+                    )
+                }
             } else {
                 PlayerPrimaryControls(
                     isPlaying = isPlaying,

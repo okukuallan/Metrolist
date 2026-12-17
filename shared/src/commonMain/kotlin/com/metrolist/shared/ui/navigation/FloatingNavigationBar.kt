@@ -3,6 +3,10 @@
 package com.metrolist.shared.ui.navigation
 
 import androidx.compose.animation.AnimatedVisibility
+import com.metrolist.shared.ui.design.glass.liquidGlass
+import androidx.compose.ui.graphics.Color
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.Column
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.expandHorizontally
@@ -52,8 +56,7 @@ import com.metrolist.shared.ui.components.focusOutline
 val LocalFloatingNavBar = compositionLocalOf { false }
 
 private val FloatingBarHeight = 64.dp
-private val FloatingItemHeight = 48.dp
-private val FloatingBarShadow = 6.dp
+private val FloatingItemHeight = 52.dp
 
 @Composable
 internal fun <T> FloatingNavigation(
@@ -107,62 +110,63 @@ private fun <T> FloatingNavigationBar(
     val pillItems = items.filter { it.key != separateKey }
     val separateItem = items.firstOrNull { it.key == separateKey }
 
+    // AllanK's dock: a full-width Liquid Glass pill of tabs, with Search on its own glass circle beside it.
     Row(
         modifier =
             modifier
-                .wrapContentWidth()
+                .fillMaxWidth()
                 .windowInsetsPadding(ShortNavigationBarDefaults.windowInsets)
-                .padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 8.dp),
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                .padding(start = 12.dp, end = 12.dp, top = 8.dp, bottom = 8.dp),
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Surface(
-            modifier = Modifier.wrapContentWidth().height(FloatingBarHeight),
-            shape = CircleShape,
-            color = MaterialTheme.colorScheme.surfaceContainer,
-            contentColor = MaterialTheme.colorScheme.onSurface,
-            shadowElevation = FloatingBarShadow,
+        Row(
+            modifier =
+                Modifier
+                    .weight(1f)
+                    .height(FloatingBarHeight)
+                    .liquidGlass(CircleShape)
+                    .padding(6.dp),
+            horizontalArrangement = Arrangement.spacedBy(4.dp),
+            verticalAlignment = Alignment.CenterVertically,
         ) {
-            Row(
-                modifier = Modifier.wrapContentWidth().padding(horizontal = 8.dp),
-                horizontalArrangement = Arrangement.spacedBy(4.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                pillItems.forEach { item ->
-                    FloatingNavigationItem(
-                        item = item,
-                        selected = item.key == selectedKey,
-                        onClick = { onSelect(item.key) },
-                        modifier = itemModifier(item.key),
-                    )
-                }
+            pillItems.forEach { item ->
+                FloatingNavigationItem(
+                    item = item,
+                    selected = item.key == selectedKey,
+                    onClick = { onSelect(item.key) },
+                    modifier = Modifier.weight(1f).then(itemModifier(item.key)),
+                )
             }
         }
 
         if (separateItem != null) {
             val selected = separateItem.key == selectedKey
-            val container by animateColorAsState(
-                if (selected) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surfaceContainer,
-                label = "floatingSearchContainer",
-            )
             val content by animateColorAsState(
-                if (selected) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.onSurface,
+                if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
                 label = "floatingSearchContent",
             )
-            Surface(
-                onClick = { onSelect(separateItem.key) },
-                modifier = Modifier.size(FloatingBarHeight).then(itemModifier(separateItem.key)),
-                shape = CircleShape,
-                color = container,
-                contentColor = content,
-                shadowElevation = FloatingBarShadow,
+            Box(
+                contentAlignment = Alignment.Center,
+                modifier =
+                    Modifier
+                        .size(FloatingBarHeight)
+                        .liquidGlass(CircleShape)
+                        .clip(CircleShape)
+                        .focusOutline(CircleShape)
+                        .selectable(
+                            selected = selected,
+                            onClick = { onSelect(separateItem.key) },
+                            role = Role.Tab,
+                            interactionSource = remember { MutableInteractionSource() },
+                            indication = ripple(),
+                        ).then(itemModifier(separateItem.key)),
             ) {
-                Box(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxSize()) {
-                    Icon(
-                        imageVector = if (selected) separateItem.selectedIcon else separateItem.icon,
-                        contentDescription = separateItem.label,
-                    )
-                }
+                Icon(
+                    imageVector = if (selected) separateItem.selectedIcon else separateItem.icon,
+                    contentDescription = separateItem.label,
+                    tint = content,
+                )
             }
         }
     }
@@ -175,15 +179,16 @@ private fun <T> FloatingNavigationItem(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    // The chosen tab sits on a raised capsule of brighter glass, in the accent.
     val indicator by animateColorAsState(
-        if (selected) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0f),
+        if (selected) MaterialTheme.colorScheme.onSurface.copy(alpha = 0.14f) else Color.Transparent,
         label = "floatingItemIndicator",
     )
     val contentColor by animateColorAsState(
-        if (selected) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
+        if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.85f),
         label = "floatingItemContent",
     )
-    Row(
+    Column(
         modifier =
             modifier
                 .height(FloatingItemHeight)
@@ -196,25 +201,21 @@ private fun <T> FloatingNavigationItem(
                     role = Role.Tab,
                     interactionSource = remember { MutableInteractionSource() },
                     indication = ripple(),
-                ).padding(horizontal = 16.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.Center,
+                ).padding(horizontal = 4.dp),
+        verticalArrangement = Arrangement.Center,
+        horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        AnimatedVisibility(
-            visible = selected,
-            enter = fadeIn() + expandHorizontally(spring(dampingRatio = 0.9f, stiffness = 700f)),
-            exit = fadeOut() + shrinkHorizontally(spring(dampingRatio = 0.9f, stiffness = 700f)),
-        ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(imageVector = item.selectedIcon, contentDescription = null, tint = contentColor)
-                Spacer(Modifier.width(8.dp))
-            }
-        }
+        Icon(
+            imageVector = if (selected) item.selectedIcon else item.icon,
+            contentDescription = null,
+            tint = contentColor,
+            modifier = Modifier.size(22.dp),
+        )
         Text(
             text = item.label,
             color = contentColor,
-            style = MaterialTheme.typography.labelLarge,
-            fontWeight = FontWeight.Medium,
+            style = MaterialTheme.typography.labelSmall,
+            fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )

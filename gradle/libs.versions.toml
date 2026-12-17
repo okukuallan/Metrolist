@@ -43,6 +43,7 @@ slf4jSimple = "2.1.0-alpha1"
 sqliteJdbc = "3.54.1.0"
 timber = "5.0.1"
 materialKolor = "6.1.0"
+kyantBackdrop = "2.0.2"
 kotlinxSerialization = "1.13.0"
 kaml = "0.104.0"
 kotlinxCoroutines = "1.11.0"
@@ -116,6 +117,7 @@ material3-adaptive = { module = "org.jetbrains.compose.material3.adaptive:adapti
 material3-adaptive-layout = { module = "org.jetbrains.compose.material3.adaptive:adaptive-layout", version.ref = "composeMaterial3Adaptive" }
 material3-adaptive-navigation-suite = { module = "org.jetbrains.compose.material3:material3-adaptive-navigation-suite", version.ref = "composeMaterial3" }
 materialKolor = { module = "com.materialkolor:material-kolor-material3", version.ref = "materialKolor" }
+kyant-backdrop = { module = "io.github.kyant0:backdrop", version.ref = "kyantBackdrop" }
 coil = { module = "io.coil-kt.coil3:coil-compose", version.ref = "coil" }
 coil-network-okhttp = { module = "io.coil-kt.coil3:coil-network-okhttp", version.ref = "coil" }
 shimmer = { module = "com.valentinilk.shimmer:compose-shimmer", version.ref = "shimmer" }

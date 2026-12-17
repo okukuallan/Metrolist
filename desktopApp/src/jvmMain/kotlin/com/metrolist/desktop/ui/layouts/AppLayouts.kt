@@ -140,7 +140,8 @@ private var selectedNavId by
     mutableStateOf(
         if (defaultOpenTabRoot(Settings.shared.desktopDefaultOpenTab()) == "LIBRARY") NavigationId.LIBRARY else NavigationId.HOME,
     )
-private var isSidebarExpanded by mutableStateOf(false)
+// Open by default: AllanK's sidebar shows each page's name beside its icon.
+private var isSidebarExpanded by mutableStateOf(true)
 
 private fun currentSelectedNavIndex(
     visibleItems: List<NavItem>,
@@ -471,7 +472,9 @@ private fun DesktopWindowScope.AdaptiveDesktopLayout(
         if (!playerInTopBar && PlayerState.currentTrack != null) {
             DesktopPlayerVisibility(visible = !PlayerState.isExpanded) {
                 PlayerControlColors {
+                    androidx.compose.runtime.CompositionLocalProvider(com.metrolist.shared.ui.components.LocalPlainPlayerControls provides true) {
                     StandardBottomPlayer(MaterialTheme.colorScheme, toggleWindowFullscreen)
+                }
                 }
             }
         }

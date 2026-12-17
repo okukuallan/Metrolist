@@ -2,6 +2,8 @@
 
 package com.metrolist.shared.ui.components
 
+import com.metrolist.shared.ui.design.glass.liquidGlass
+import com.metrolist.shared.ui.design.glass.LocalGlassBackdrop
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
@@ -131,8 +133,13 @@ data class PlayerControlAction(
     val trailingText: String? = null,
 )
 
+/** Set where the player's idle buttons should show as bare icons, as in AllanK's desktop bar. */
+val LocalPlainPlayerControls = androidx.compose.runtime.staticCompositionLocalOf { false }
+
 @Composable
 internal fun playerInactiveControlContainerColor(): Color {
+    // AllanK's desktop bar: idle buttons are bare icons, only a switched-on one is filled.
+    if (LocalPlainPlayerControls.current) return Color.Transparent
     if (usesAdaptiveMonochromePlayerControls()) return adaptivePlayerControlContainerColor()
     if (usesSolidMonochromePlayerControls()) {
         return if (LocalPlayerDarkBackdrop.current) {
@@ -435,6 +442,7 @@ fun PlayerPrimaryControls(
                 enabled = onSkipPrevious != null,
                 shapes = ButtonDefaults.shapes(shape = sideShape),
                 interactionSource = prevInteractionSource,
+                glass = true,
                 colors =
                     ButtonDefaults.filledTonalButtonColors(
                         containerColor =
@@ -527,6 +535,7 @@ fun PlayerPrimaryControls(
                 enabled = onSkipNext != null,
                 shapes = ButtonDefaults.shapes(shape = sideShape),
                 interactionSource = nextInteractionSource,
+                glass = true,
                 colors =
                     ButtonDefaults.filledTonalButtonColors(
                         containerColor =
@@ -696,8 +705,13 @@ private fun PlayerPrimaryControlButton(
     contentPadding: PaddingValues,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
+    glass: Boolean = false,
     content: @Composable RowScope.() -> Unit,
 ) {
+    // AllanK's side controls: Liquid Glass over the player's cover colours, where the player records them.
+    val glassy = glass && LocalGlassBackdrop.current != null
+    val buttonColors = if (glassy) colors.copy(containerColor = Color.Transparent) else colors
+    val buttonModifier = if (glassy) modifier.liquidGlass(shapes.shape) else modifier
     val configuration = LocalRippleConfiguration.current
     val rippleAlpha = configuration?.rippleAlpha ?: RippleDefaults.RippleAlpha
     val contentColor = if (enabled) colors.contentColor else colors.disabledContentColor
@@ -708,9 +722,9 @@ private fun PlayerPrimaryControlButton(
             onClick = onClick,
             shapes = shapes,
             interactionSource = interactionSource,
-            colors = colors,
+            colors = buttonColors,
             contentPadding = contentPadding,
-            modifier = modifier,
+            modifier = buttonModifier,
             enabled = enabled,
         ) {
             // Keep Material hover and focus feedback inside the animated surface clip.
@@ -812,10 +826,11 @@ fun PlayerLikeShareButtons(
                         val shareShape = ButtonGroupDefaults.connectedLeadingButtonShape
                         Surface(
                             shape = shareShape,
-                            color = playerInactiveControlContainerColor(),
+                            color = if (LocalGlassBackdrop.current != null) Color.Transparent else playerInactiveControlContainerColor(),
                             contentColor = playerControlContentColor(),
                             modifier =
                                 Modifier
+                                    .then(if (LocalGlassBackdrop.current != null) Modifier.liquidGlass(shareShape) else Modifier)
                                     .size(width = buttonWidth, height = groupHeight)
                                     .pointerInput(Unit) {
                                         awaitPointerEventScope {

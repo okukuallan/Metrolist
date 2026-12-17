@@ -12,7 +12,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Text
+import androidx.compose.foundation.layout.Box
 import androidx.compose.runtime.Composable
+import com.metrolist.shared.settings.Settings
+import com.metrolist.shared.settings.SliderStyle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableFloatStateOf
@@ -69,6 +72,12 @@ internal fun PlayerProgressSlider(
     progressColor: Color? = null,
     timerTextStyle: TextStyle = MaterialTheme.typography.labelMedium,
     isLive: Boolean = false,
+    // AllanK's bar: its own slider look, the time left on the right, and a label between the times.
+    sliderStyle: SliderStyle? = null,
+    // AllanK's own bar (straight track, dot, rolling waves) in place of the slider.
+    allankBar: Boolean = false,
+    showRemaining: Boolean = false,
+    centerLabel: (@Composable () -> Unit)? = null,
 ) {
     val active = LocalPlayerContentActive.current
     val positionActive = LocalPlayerPositionActive.current
@@ -167,7 +176,53 @@ internal fun PlayerProgressSlider(
 
     val metroTransitionState = remember { MetroProgressTransitionState() }
     val occurrenceId by viewModel.currentTrackOccurrenceId.collectWhilePlayerActive(positionActive)
-    key(songId, isLive) {
+    val seekEnabled = canSeek && !isLive && duration > 0L
+    if (allankBar) {
+        key(songId, isLive) {
+            AllankSeekTrack(
+                fraction = {
+                    if (isLive) {
+                        1f
+                    } else if (isDraggingSlider) {
+                        sliderValue
+                    } else {
+                        pendingSeek?.let { it.targetMs.toFloat() / duration } ?: progress()
+                    }
+                },
+                buffered = { if (isLive) 1f else bufferedProgress },
+                playing = isPlaying && !isPlaybackLoading && active,
+                enabled = seekEnabled,
+                loading = duration <= 0L && !isLive,
+                color = progressColor ?: textBackgroundColor,
+                onDrag = { newValue ->
+                    if (seekEnabled) {
+                        pendingSeek = null
+                        isDraggingSlider = true
+                        sliderValue = newValue
+                    }
+                },
+                onRelease = {
+                    if (isDraggingSlider && seekEnabled) {
+                        hapticManager.perform(HapticEvent.CONFIRM)
+                        val seek =
+                            PendingSeekPosition(
+                                targetMs = (sliderValue.coerceIn(0f, 1f).toDouble() * duration).toLong(),
+                                previousPositionMs = viewModel.currentPosition.value,
+                            )
+                        if (viewModel.seekTo(sliderValue, duration, songId)) pendingSeek = seek
+                    }
+                    isDraggingSlider = false
+                },
+                modifier =
+                    Modifier
+                        .onSizeChanged { trackWidthPx = it.width }
+                        .semantics {
+                            contentDescription = positionLabel
+                            stateDescription = timeDescription
+                        },
+            )
+        }
+    } else key(songId, isLive) {
         PlaybackProgressSlider(
             songId = occurrenceId,
             metroTransitionState = metroTransitionState,
@@ -211,6 +266,7 @@ internal fun PlayerProgressSlider(
             },
             enabled = canSeek && !isLive && duration > 0L,
             showThumb = true,
+            style = sliderStyle ?: Settings.shared.sliderStyle,
             isPlaying = isPlaying && !isPlaybackLoading,
             bufferedFraction = if (isLive) 1f else bufferedProgress,
             animate = active,
@@ -260,8 +316,16 @@ internal fun PlayerProgressSlider(
                     style = timerTextStyle,
                     color = textBackgroundColor.copy(alpha = 0.75f),
                 )
+                if (centerLabel != null) {
+                    Box(Modifier.weight(1f), contentAlignment = Alignment.Center) { centerLabel() }
+                }
                 Text(
-                    text = durationText,
+                    text =
+                        if (showRemaining && duration > 0L) {
+                            "-" + formatDuration((duration - displayedSecond * 1_000L).coerceAtLeast(0L))
+                        } else {
+                            durationText
+                        },
                     style = timerTextStyle,
                     color = textBackgroundColor.copy(alpha = 0.75f),
                 )

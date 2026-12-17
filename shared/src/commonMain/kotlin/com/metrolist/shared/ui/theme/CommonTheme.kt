@@ -40,7 +40,8 @@ import com.metrolist.shared.utils.artworkColors
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
-val DefaultThemeColor = Color(0xFF6750A4)
+// AllanK's coral.
+val DefaultThemeColor = Color(0xFFFF6B57)
 
 val LocalPlayerDarkThemeColorScheme = staticCompositionLocalOf<ColorScheme?> { null }
 
@@ -99,12 +100,8 @@ fun MetrolistTheme(
     val darkPlayerColorScheme = playerDarkColorScheme ?: rememberDynamicColorScheme(seedColor, true, seedFromArtwork)
 
     val colorScheme =
-        remember(baseColorScheme, pureBlack, darkTheme) {
-            if (darkTheme && pureBlack) {
-                baseColorScheme.pureBlack()
-            } else {
-                baseColorScheme
-            }
+        remember(baseColorScheme, darkTheme, seedColor) {
+            baseColorScheme.allankSurfaces(darkTheme, seedColor)
         }
 
     val motionScheme = remember { MotionScheme.expressive() }
@@ -221,6 +218,90 @@ private fun generatedColorScheme(
         style = style,
         contrastLevel = contrastLevel,
         specVersion = ColorSpec.SpecVersion.SPEC_2025,
+    )
+
+/**
+ * AllanK's surfaces: black (dark) or white (light) pages with neutral grey cards, so colour comes
+ * only from the accent and the artwork, never from tinted surfaces. With the default seed the accent
+ * is AllanK's own coral rather than the tonal palette's pastel of it.
+ */
+fun ColorScheme.allankSurfaces(
+    dark: Boolean,
+    seedColor: Color,
+): ColorScheme {
+    val coral = seedColor == DefaultThemeColor
+    return if (dark) {
+        copy(
+            primary = if (coral) Color(0xFFFF6B57) else primary,
+            onPrimary = if (coral) Color(0xFF1A0905) else onPrimary,
+            // Filled buttons are white pills or grey, not tinted: the accent stays for what is playing.
+            primaryContainer = if (coral) Color(0xFF3A3A3C) else primaryContainer,
+            onPrimaryContainer = if (coral) Color(0xFFF2F2F3) else onPrimaryContainer,
+            secondaryContainer = Color(0xFF2D2D30),
+            onSecondaryContainer = Color(0xFFF2F2F3),
+            background = Color.Black,
+            onBackground = Color(0xFFF2F2F3),
+            surface = Color.Black,
+            onSurface = Color(0xFFF2F2F3),
+            surfaceDim = Color.Black,
+            surfaceBright = Color(0xFF2D2D30),
+            surfaceVariant = Color(0xFF242426),
+            onSurfaceVariant = Color(0xFF9A9AA0),
+            surfaceContainerLowest = Color.Black,
+            surfaceContainerLow = Color(0xFF0E0E0F),
+            surfaceContainer = Color(0xFF1B1B1D),
+            surfaceContainerHigh = Color(0xFF232325),
+            surfaceContainerHighest = Color(0xFF2D2D30),
+            outline = Color(0xFF4A4A4F),
+            outlineVariant = Color(0xFF2E2E32),
+        )
+    } else {
+        copy(
+            primary = if (coral) Color(0xFFD9432F) else primary,
+            onPrimary = if (coral) Color.White else onPrimary,
+            secondaryContainer = Color(0xFFE5E5EA),
+            onSecondaryContainer = Color(0xFF1D1D1F),
+            background = Color.White,
+            onBackground = Color(0xFF1D1D1F),
+            surface = Color.White,
+            onSurface = Color(0xFF1D1D1F),
+            surfaceDim = Color(0xFFE5E5EA),
+            surfaceBright = Color.White,
+            surfaceVariant = Color(0xFFEFEFF1),
+            onSurfaceVariant = Color(0xFF6E6E73),
+            surfaceContainerLowest = Color.White,
+            surfaceContainerLow = Color(0xFFF7F7F8),
+            surfaceContainer = Color(0xFFF2F2F4),
+            surfaceContainerHigh = Color(0xFFECECEF),
+            surfaceContainerHighest = Color(0xFFE5E5EA),
+            outline = Color(0xFFAEAEB2),
+            outlineVariant = Color(0xFFD8D8DC),
+        )
+    }
+}
+
+/**
+ * AllanK's desktop dark: a calm graphite page (#1C1C1E), the sidebar a step deeper and raised
+ * layers a step lighter each; a whole window of black is harsh on a big screen.
+ */
+fun ColorScheme.allankGraphite(): ColorScheme =
+    copy(
+        background = Color(0xFF1C1C1E),
+        surface = Color(0xFF1C1C1E),
+        onBackground = Color(0xFFF5F5F7),
+        onSurface = Color(0xFFF5F5F7),
+        surfaceDim = Color(0xFF161618),
+        surfaceBright = Color(0xFF3A3A3C),
+        surfaceVariant = Color(0xFF2C2C2E),
+        onSurfaceVariant = Color(0xFFA1A1A6),
+        surfaceContainerLowest = Color(0xFF0F0F10),
+        surfaceContainerLow = Color(0xFF161618),
+        surfaceContainer = Color(0xFF232325),
+        surfaceContainerHigh = Color(0xFF2C2C2E),
+        surfaceContainerHighest = Color(0xFF3A3A3C),
+        secondaryContainer = Color(0xFF2C2C2E),
+        outline = Color(0xFF545458),
+        outlineVariant = Color(0xFF38383A),
     )
 
 fun ColorScheme.pureBlack() =

@@ -15,6 +15,8 @@ actual fun getDeviceModelString(): String = "Desktop"
 
 internal actual fun getDefaultDeviceName(): String = resolveDesktopDeviceName(::getDesktopHostName)
 
+internal actual fun getUserDeviceName(): String = getDefaultDeviceName()
+
 internal fun resolveDesktopDeviceName(hostName: () -> String): String =
     runCatching(hostName).getOrNull()?.takeIf { it.isNotBlank() } ?: getDeviceModelString()
 

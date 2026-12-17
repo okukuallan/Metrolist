@@ -2,6 +2,8 @@
 
 package com.metrolist.android.ui
 
+import com.metrolist.shared.ui.design.glass.liquidGlass
+import com.metrolist.shared.ui.design.glass.GlassBackdropHost
 import android.app.SearchManager
 import android.content.Context
 import android.content.Intent
@@ -1631,24 +1633,26 @@ fun MetrolistApp(
                                                         },
                                                         title = topBarTitle,
                                                         subtitle = topBarSubtitle,
-                                                        actions = topBarActions,
+                                                        // AllanK keeps a page's buttons together in one glass pill at the top right.
+                                                        actions = {
+                                                            Row(
+                                                                Modifier
+                                                                    .padding(end = 12.dp)
+                                                                    .height(48.dp)
+                                                                    .liquidGlass(CircleShape)
+                                                                    .padding(horizontal = 2.dp),
+                                                                verticalAlignment = Alignment.CenterVertically,
+                                                                content = topBarActions,
+                                                            )
+                                                        },
                                                         scrollBehavior = topAppBarScrollBehavior,
                                                         colors =
                                                             TopAppBarDefaults.topAppBarColors(
-                                                                containerColor =
-                                                                    if (pureBlack) {
-                                                                        Color.Black
-                                                                    } else {
-                                                                        MaterialTheme.colorScheme.surfaceContainer
-                                                                    },
-                                                                scrolledContainerColor =
-                                                                    if (pureBlack) {
-                                                                        Color.Black
-                                                                    } else {
-                                                                        MaterialTheme.colorScheme.surfaceContainer
-                                                                    },
+                                                                // The page's own background, as AllanK has it: no grey strip.
+                                                                containerColor = MaterialTheme.colorScheme.background,
+                                                                scrolledContainerColor = MaterialTheme.colorScheme.background,
                                                                 titleContentColor = MaterialTheme.colorScheme.onSurface,
-                                                                actionIconContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                                actionIconContentColor = MaterialTheme.colorScheme.onSurface,
                                                                 navigationIconContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
                                                             ),
                                                     )
@@ -2226,7 +2230,9 @@ private fun AppTitleWithUpdateWarning(
             text = title,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
-            style = MaterialTheme.typography.titleLargeEmphasized,
+            // AllanK's page titles: large and heavy.
+            style = MaterialTheme.typography.headlineLarge,
+            fontWeight = FontWeight.Bold,
         )
         if (showWarning) {
             Text(
@@ -2980,7 +2986,7 @@ private fun NavigationContentProvider(
     CompositionLocalProvider(
         LocalMiniPlayerBottomInset provides miniPlayerInset(),
         *values,
-    ) { NavSharedTransitionLayout(content = content) }
+    ) { GlassBackdropHost { NavSharedTransitionLayout(content = content) } }
 }
 
 val LocalImmersiveContent = staticCompositionLocalOf<MutableState<Boolean>> { mutableStateOf(false) }

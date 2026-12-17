@@ -2,6 +2,9 @@
 
 package com.metrolist.shared.ui.components
 
+import androidx.compose.ui.graphics.Color
+import com.metrolist.shared.ui.design.glass.liquidGlass
+import com.metrolist.shared.ui.design.glass.LocalGlassBackdrop
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.RowScope
@@ -74,16 +77,19 @@ fun PlayerGroupToggleButton(
     contentPadding: PaddingValues = PaddingValues(0.dp),
     content: @Composable RowScope.() -> Unit,
 ) {
+    val shapes = playerGroupButtonShapes(leading, trailing)
+    // AllanK: at rest each button is Liquid Glass over the player's colours; a chosen one stays solid.
+    val glassy = LocalGlassBackdrop.current != null
     ToggleButton(
         checked = checked,
         onCheckedChange = onCheckedChange,
         // A fixed height: the button's 40dp minimum would overflow a shorter group and be clipped by the blend layer.
-        modifier = modifier.height(height),
+        modifier = modifier.height(height).then(if (glassy) Modifier.liquidGlass(shapes.shape) else Modifier),
         enabled = enabled,
-        shapes = playerGroupButtonShapes(leading, trailing),
+        shapes = shapes,
         colors =
             ToggleButtonDefaults.colors(
-                containerColor = playerInactiveControlContainerColor(),
+                containerColor = if (glassy) Color.Transparent else playerInactiveControlContainerColor(),
                 contentColor = playerControlContentColor(),
                 checkedContainerColor =
                     if (usesAdaptiveMonochromePlayerControls()) playerAccentContainerColor() else MaterialTheme.colorScheme.secondary,

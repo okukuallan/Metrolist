@@ -593,8 +593,8 @@ private fun RecentSectionTitle(
     ) {
         Text(
             text = title,
-            style = MaterialTheme.typography.headlineMediumEmphasized,
-            color = MaterialTheme.colorScheme.primary,
+            style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.Bold),
+            color = MaterialTheme.colorScheme.onSurface,
             modifier = Modifier.weight(1f),
         )
         if (progressLabel != null) {
@@ -676,7 +676,7 @@ private fun RecentSearchItemCard(
                 Modifier
                     .squareArtworkSlot(cardSize - inset * 2, item.thumbnailAspectRatio)
                     .clip(ComponentShapes.ThumbnailShape)
-                    .background(MaterialTheme.colorScheme.secondaryContainer),
+                    .background(MaterialTheme.colorScheme.surfaceContainerHigh),
             contentAlignment = Alignment.Center,
         ) {
             if (item is PlaylistItem) {
@@ -748,8 +748,8 @@ private fun SearchSuggestionsList(
                 Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
                     Text(
                         text = text.suggestions,
-                        style = MaterialTheme.typography.headlineMediumEmphasized,
-                        color = MaterialTheme.colorScheme.primary,
+                        style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.Bold),
+                        color = MaterialTheme.colorScheme.onSurface,
                         modifier =
                             Modifier
                                 .widthIn(
@@ -779,8 +779,8 @@ private fun SearchSuggestionsList(
                 Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
                     Text(
                         text = text.recommended,
-                        style = MaterialTheme.typography.headlineMediumEmphasized,
-                        color = MaterialTheme.colorScheme.primary,
+                        style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.Bold),
+                        color = MaterialTheme.colorScheme.onSurface,
                         modifier =
                             Modifier
                                 .widthIn(
@@ -850,14 +850,14 @@ private fun SearchSuggestionRow(
         ) {
             Surface(
                 shape = RoundedCornerShape(100.dp),
-                color = MaterialTheme.colorScheme.secondaryContainer,
+                color = MaterialTheme.colorScheme.surfaceContainerHigh,
                 modifier = Modifier.size(32.dp),
             ) {
                 Box(contentAlignment = Alignment.Center) {
                     Icon(
                         MetrolistIcons.Outlined.Search,
                         contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onSecondaryContainer,
+                        tint = MaterialTheme.colorScheme.onSurface,
                         modifier = Modifier.size(18.dp),
                     )
                 }
@@ -924,7 +924,7 @@ private fun SearchRecommendationRow(
                         .squareArtworkSlot(52.dp, item.thumbnailAspectRatio)
                         .clipToBounds()
                         .clip(artworkShape)
-                        .background(MaterialTheme.colorScheme.secondaryContainer),
+                        .background(MaterialTheme.colorScheme.surfaceContainerHigh),
                 contentAlignment = Alignment.Center,
             ) {
                 if (item is PlaylistItem) {
@@ -1265,9 +1265,9 @@ private fun TopResultCard(
         modifier =
             Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 8.dp),
-        shape = RoundedCornerShape(12.dp),
-        color = MaterialTheme.colorScheme.surfaceBright,
+                .padding(horizontal = 12.dp),
+        shape = RoundedCornerShape(24.dp),
+        color = MaterialTheme.colorScheme.surfaceContainer,
     ) {
         Box(modifier = Modifier.fillMaxWidth()) {
             if (mainItem.thumbnail != null) {
@@ -1284,7 +1284,7 @@ private fun TopResultCard(
                         modifier =
                             Modifier
                                 .matchParentSize()
-                                .artworkBlur(56.dp, MaterialTheme.colorScheme.surfaceBright)
+                                .artworkBlur(56.dp, MaterialTheme.colorScheme.surfaceContainer)
                                 .graphicsLayer(alpha = 0.38f),
                         contentScale = ContentScale.Crop,
                     )
@@ -1294,7 +1294,7 @@ private fun TopResultCard(
                         Modifier
                             .matchParentSize()
                             .background(
-                                MaterialTheme.colorScheme.surfaceBright.copy(alpha = 0.66f),
+                                MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 0.66f),
                             ),
                 )
             }
@@ -1327,7 +1327,7 @@ private fun TopResultCard(
                                     Modifier
                                         .size(if (isWide) 140.dp else 100.dp)
                                         .clip(artistArtworkShape(mainItem.id))
-                                        .background(MaterialTheme.colorScheme.secondaryContainer),
+                                        .background(MaterialTheme.colorScheme.surfaceContainerHigh),
                                 contentAlignment = Alignment.Center,
                             ) {
                                 if (mainItem.thumbnail != null) {
@@ -1364,11 +1364,10 @@ private fun TopResultCard(
                                         onClick = { onShuffleClick(mainItem) },
                                         modifier =
                                             Modifier
-                                                .weight(1f)
-                                                .height(48.dp),
+                                                .size(48.dp),
                                         shape = CircleShape,
-                                        color = MaterialTheme.colorScheme.primary,
-                                        contentColor = MaterialTheme.colorScheme.onPrimary,
+                                        color = MaterialTheme.colorScheme.onSurface,
+                                        contentColor = MaterialTheme.colorScheme.surface,
                                     ) {
                                         Row(
                                             modifier = Modifier.fillMaxSize(),
@@ -1377,14 +1376,8 @@ private fun TopResultCard(
                                         ) {
                                             Icon(
                                                 MetrolistIcons.Rounded.Shuffle,
-                                                contentDescription = null,
+                                                contentDescription = text.shuffle,
                                                 modifier = Modifier.size(20.dp),
-                                            )
-                                            Spacer(Modifier.width(8.dp))
-                                            Text(
-                                                text.shuffle,
-                                                style = MaterialTheme.typography.labelLarge,
-                                                fontWeight = FontWeight.Bold,
                                             )
                                         }
                                     }
@@ -1392,11 +1385,10 @@ private fun TopResultCard(
                                         onClick = { onMixClick(mainItem) },
                                         modifier =
                                             Modifier
-                                                .weight(1f)
-                                                .height(48.dp),
+                                                .size(48.dp),
                                         shape = CircleShape,
-                                        color = MaterialTheme.colorScheme.surfaceVariant,
-                                        contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        color = MaterialTheme.colorScheme.surfaceContainerHighest,
+                                        contentColor = MaterialTheme.colorScheme.onSurface,
                                         border =
                                             androidx.compose.foundation.BorderStroke(
                                                 1.dp,
@@ -1410,14 +1402,8 @@ private fun TopResultCard(
                                         ) {
                                             Icon(
                                                 MetrolistIcons.Outlined.Sensors,
-                                                contentDescription = null,
+                                                contentDescription = text.mix,
                                                 modifier = Modifier.size(20.dp),
-                                            )
-                                            Spacer(Modifier.width(8.dp))
-                                            Text(
-                                                text.mix,
-                                                style = MaterialTheme.typography.labelLarge,
-                                                fontWeight = FontWeight.Bold,
                                             )
                                         }
                                     }
@@ -1479,7 +1465,7 @@ private fun TopResultCard(
                                         Modifier
                                             .size(56.dp)
                                             .clip(artistArtworkShape(mainItem.id))
-                                            .background(MaterialTheme.colorScheme.secondaryContainer),
+                                            .background(MaterialTheme.colorScheme.surfaceContainerHigh),
                                     contentAlignment = Alignment.Center,
                                 ) {
                                     if (mainItem.thumbnail != null) {
@@ -1561,7 +1547,7 @@ private fun TopResultCard(
                                             Modifier
                                                 .size(if (isWide) 120.dp else 80.dp)
                                                 .clip(RoundedCornerShape(uiEnhanced(6.dp, 12.dp)))
-                                                .background(MaterialTheme.colorScheme.secondaryContainer),
+                                                .background(MaterialTheme.colorScheme.surfaceContainerHigh),
                                         contentAlignment = Alignment.Center,
                                     ) {
                                         if (mainItem is PlaylistItem) {
@@ -1674,8 +1660,8 @@ private fun TopResultCard(
                                                 enabled = podcastActions?.isLoading != true,
                                                 modifier = Modifier.height(40.dp),
                                                 shape = RoundedCornerShape(100.dp),
-                                                color = MaterialTheme.colorScheme.primary,
-                                                contentColor = MaterialTheme.colorScheme.onPrimary,
+                                                color = MaterialTheme.colorScheme.onSurface,
+                                                contentColor = MaterialTheme.colorScheme.surface,
                                             ) {
                                                 Row(
                                                     modifier = Modifier.padding(horizontal = 20.dp),
@@ -1747,8 +1733,8 @@ private fun TopResultCard(
                                         enabled = podcastActions?.isLoading != true,
                                         modifier = Modifier.height(36.dp).weight(1f),
                                         shape = RoundedCornerShape(100.dp),
-                                        color = MaterialTheme.colorScheme.primary,
-                                        contentColor = MaterialTheme.colorScheme.onPrimary,
+                                        color = MaterialTheme.colorScheme.onSurface,
+                                        contentColor = MaterialTheme.colorScheme.surface,
                                     ) {
                                         Row(
                                             modifier = Modifier.fillMaxSize(),
@@ -1765,8 +1751,8 @@ private fun TopResultCard(
                                         enabled = canSave,
                                         modifier = Modifier.height(36.dp).weight(1f),
                                         shape = RoundedCornerShape(100.dp),
-                                        color = MaterialTheme.colorScheme.surfaceVariant,
-                                        contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        color = MaterialTheme.colorScheme.surfaceContainerHighest,
+                                        contentColor = MaterialTheme.colorScheme.onSurface,
                                         border =
                                             androidx.compose.foundation.BorderStroke(
                                                 1.dp,
@@ -1826,7 +1812,7 @@ private fun TopResultItem(
                 Modifier
                     .squareArtworkSlot(56.dp, item.thumbnailAspectRatio)
                     .clip(RoundedCornerShape(uiEnhanced(6.dp, 12.dp)))
-                    .background(MaterialTheme.colorScheme.secondaryContainer),
+                    .background(MaterialTheme.colorScheme.surfaceContainerHigh),
             contentAlignment = Alignment.Center,
         ) {
             if (item is PlaylistItem) {
@@ -2163,7 +2149,7 @@ private fun SectionHeader(
     modifier: Modifier = Modifier,
     isWide: Boolean = false,
 ) {
-    val titleStyle = MaterialTheme.typography.headlineMediumEmphasized
+    val titleStyle = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.Bold)
     val rowHeight = 64.dp
 
     Row(
@@ -2177,7 +2163,7 @@ private fun SectionHeader(
         Text(
             text = title,
             style = titleStyle,
-            color = MaterialTheme.colorScheme.primary,
+            color = MaterialTheme.colorScheme.onSurface,
             maxLines = 1,
         )
     }
@@ -2278,7 +2264,7 @@ private fun NoResultsFound(
         ) {
             Surface(
                 shape = ComponentShapes.AlbumArtShape,
-                color = MaterialTheme.colorScheme.secondaryContainer,
+                color = MaterialTheme.colorScheme.surfaceContainerHigh,
                 modifier = Modifier.size(width = 136.dp, height = 112.dp).rotate(-45f),
             ) {
                 Box(
@@ -2289,7 +2275,7 @@ private fun NoResultsFound(
                         MetrolistIcons.Outlined.Search,
                         contentDescription = null,
                         modifier = Modifier.size(48.dp).rotate(45f),
-                        tint = MaterialTheme.colorScheme.onSecondaryContainer,
+                        tint = MaterialTheme.colorScheme.onSurface,
                     )
                 }
             }

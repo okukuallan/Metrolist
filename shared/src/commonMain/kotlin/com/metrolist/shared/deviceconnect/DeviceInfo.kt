@@ -11,6 +11,9 @@ expect fun getDeviceModelString(): String
 
 internal expect fun getDefaultDeviceName(): String
 
+/** The name the person gave this device ("Allan's A23"), for the player's output line. */
+internal expect fun getUserDeviceName(): String
+
 enum class DeviceConnectDeviceType(
     val wireName: String,
 ) {

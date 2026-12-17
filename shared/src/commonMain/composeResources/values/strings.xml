@@ -514,6 +514,7 @@
     <string name="queue">Queue</string>
     <!-- Translators: Small header above the queue title at the top of the classic player. -->
     <string name="now_playing">Now playing</string>
+    <string name="playing_from">Playing from %1$s</string>
     <!-- Translators: Option or section label for persistent queue in the settings. -->
     <string name="persistent_queue">Restore queue on startup</string>
     <!-- Translators: Supporting text beneath the persistent queue option in the settings. -->

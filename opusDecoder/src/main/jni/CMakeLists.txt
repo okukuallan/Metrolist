@@ -30,7 +30,11 @@ set(CMAKE_DISABLE_FIND_PACKAGE_Git ON)
 set(OPUS_PACKAGE_VERSION "1.6.1-85-ga8b2545e")
 
 # libopus' hardening asserts embed __FILE__; map the checkout path away so builds are reproducible.
-set(opus_common_flags "-ffunction-sections -fdata-sections -ffile-prefix-map=${CMAKE_CURRENT_SOURCE_DIR}=.")
+set(opus_common_flags "-ffunction-sections -fdata-sections")
+# The prefix map only makes builds reproducible; a source path with spaces would split it into bad arguments.
+if(NOT CMAKE_CURRENT_SOURCE_DIR MATCHES " ")
+  string(APPEND opus_common_flags " -ffile-prefix-map=${CMAKE_CURRENT_SOURCE_DIR}=.")
+endif()
 set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} ${opus_common_flags}")
 set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} ${opus_common_flags}")
 

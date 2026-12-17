@@ -5,6 +5,12 @@
 
 package com.metrolist.shared.ui.theme
 
+import androidx.compose.ui.text.ExperimentalTextApi
+import androidx.compose.ui.text.font.FontVariation
+import com.metrolist.shared.generated.resources.Res
+import com.metrolist.shared.generated.resources.outfit_variable
+import org.jetbrains.compose.resources.Font
+
 import androidx.compose.material3.Typography
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.text.TextStyle
@@ -40,8 +46,25 @@ internal fun resolveAppLocaleList(
 @Composable
 expect fun localeAwareSystemFontFamily(languageTag: String): FontFamily
 
+/** Outfit, AllanK's typeface (SIL OFL 1.1), one variable file read at each weight the app uses. */
+@OptIn(ExperimentalTextApi::class)
+@Composable
+fun outfitFontFamily(): FontFamily {
+    val weights = listOf(FontWeight.Normal, FontWeight.Medium, FontWeight.SemiBold, FontWeight.Bold, FontWeight.ExtraBold)
+    return FontFamily(
+        weights.map { weight ->
+            Font(
+                resource = Res.font.outfit_variable,
+                weight = weight,
+                variationSettings = FontVariation.Settings(FontVariation.weight(weight.weight)),
+            )
+        },
+    )
+}
+
 @Composable
 fun MetrolistTypography(localeList: LocaleList = currentAppLocaleList()): Typography {
+    // The phone's own font, as AllanK shows it (a Samsung font choice included).
     val font = localeAwareSystemFontFamily(localeList[0].toLanguageTag())
 
     return Typography(

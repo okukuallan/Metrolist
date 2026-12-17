@@ -399,6 +399,7 @@ kotlin {
                 implementation(libs.multiplatform.settings.datastore)
 
                 implementation(libs.materialKolor)
+                implementation(libs.kyant.backdrop)
 
                 api(libs.shimmer)
 
@@ -805,7 +806,10 @@ class RoomSchemaArgProvider(
 }
 
 ksp {
-    arg(RoomSchemaArgProvider(layout.projectDirectory.dir("schemas").asFile))
+    // KSP rejects processor arguments containing spaces; a checkout under a path with spaces can point
+    // -Pmetrolist.roomSchemaDir at a space-free link to the same folder.
+    val roomSchemaDir = providers.gradleProperty("metrolist.roomSchemaDir").orNull?.let(::File)
+    arg(RoomSchemaArgProvider(roomSchemaDir ?: layout.projectDirectory.dir("schemas").asFile))
 }
 
 val runLiveLyricsTests =

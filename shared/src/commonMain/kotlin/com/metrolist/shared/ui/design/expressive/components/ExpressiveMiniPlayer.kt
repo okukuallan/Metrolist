@@ -30,6 +30,9 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import com.metrolist.shared.ui.design.glass.liquidGlass
+import com.metrolist.shared.ui.design.glass.LocalGlassBackdrop
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LoadingIndicator
@@ -135,8 +138,10 @@ fun ExpressiveMiniPlayer(
     val buttons = settings.expressiveMiniPlayerButtons
     val haptics = rememberMetrolistHaptics()
     val scheme = MaterialTheme.colorScheme
-    val containerColor = scheme.primaryContainer
-    val onContainer = scheme.onPrimaryContainer
+    // AllanK's mini player is Liquid Glass over the page wherever the shell records one.
+    val glassy = LocalGlassBackdrop.current != null
+    val containerColor = if (glassy) Color.Transparent else scheme.primaryContainer
+    val onContainer = if (glassy) scheme.onSurface else scheme.onPrimaryContainer
     val artworkShape = if (settings.expressiveMiniPlayerCookieArtwork) currentSongArtworkShape() else CircleShape
     val marquee = rememberTrackMarquee(song.id, active, 3_000L)
     val layoutDirection = LocalLayoutDirection.current
@@ -207,11 +212,18 @@ fun ExpressiveMiniPlayer(
                 ),
         onClick = onExpand,
         cornerRadius = ExpressiveMiniPlayerCornerRadius,
-        expressive = true,
+        expressive = !glassy,
+        glass = glassy,
         color = containerColor,
-        elevation = 3.dp,
+        elevation = if (glassy) 0.dp else 3.dp,
     ) {
-        BoxWithConstraints(Modifier.fillMaxWidth().padding(start = 10.dp, end = 12.dp)) {
+        BoxWithConstraints(
+            Modifier
+                .fillMaxWidth()
+                // Dragged sideways to skip, so it keeps the light under the finger but not the swell.
+                .then(if (glassy) Modifier.liquidGlass(RoundedCornerShape(ExpressiveMiniPlayerCornerRadius), swell = false) else Modifier)
+                .padding(start = 10.dp, end = 12.dp),
+        ) {
             val controlsMaxWidth = maxWidth * 0.5f
             Row(
                 modifier = Modifier.fillMaxWidth().height(ExpressiveMiniPlayerHeight),
@@ -324,8 +336,8 @@ fun ExpressiveMiniPlayer(
                                     ExpressiveMiniButton(
                                         icon = MetrolistIcons.Rounded.SkipPrevious,
                                         description = stringResource(Res.string.previous),
-                                        background = scheme.onPrimary,
-                                        tint = scheme.primary,
+                                        background = if (glassy) Color.Transparent else scheme.onPrimary,
+                                        tint = if (glassy) scheme.onSurface else scheme.primary,
                                         enabled = canSkipPrevious,
                                         onClick = onSkipPrevious,
                                     )
@@ -337,8 +349,8 @@ fun ExpressiveMiniPlayer(
                                             playbackActionIcon
                                                 ?: if (isPlaying) MetrolistIcons.Rounded.Pause else MetrolistIcons.Rounded.PlayArrow,
                                         description = playLabel,
-                                        background = scheme.primary,
-                                        tint = scheme.onPrimary,
+                                        background = if (glassy) scheme.onSurface else scheme.primary,
+                                        tint = if (glassy) scheme.surface else scheme.onPrimary,
                                         enabled = playbackEnabled,
                                         onClick = onTogglePlay,
                                     )
@@ -348,8 +360,8 @@ fun ExpressiveMiniPlayer(
                                     ExpressiveMiniButton(
                                         icon = MetrolistIcons.Rounded.SkipNext,
                                         description = stringResource(Res.string.next),
-                                        background = scheme.onPrimary,
-                                        tint = scheme.primary,
+                                        background = if (glassy) Color.Transparent else scheme.onPrimary,
+                                        tint = if (glassy) scheme.onSurface else scheme.primary,
                                         enabled = canSkipNext,
                                         onClick = onSkipNext,
                                     )
@@ -359,8 +371,8 @@ fun ExpressiveMiniPlayer(
                                     ExpressiveMiniButton(
                                         icon = MetrolistIcons.AutoMirrored.Outlined.PlaylistAdd,
                                         description = stringResource(Res.string.add_to_playlist),
-                                        background = scheme.onPrimary,
-                                        tint = scheme.primary,
+                                        background = if (glassy) Color.Transparent else scheme.onPrimary,
+                                        tint = if (glassy) scheme.onSurface else scheme.primary,
                                         enabled = onAddToPlaylist != null,
                                         onClick = {
                                             haptics.perform(HapticEvent.PRESS)
@@ -385,8 +397,8 @@ fun ExpressiveMiniPlayer(
                                                     Res.string.mini_player_subscribe_artist
                                                 },
                                             ),
-                                        background = scheme.onPrimary,
-                                        tint = scheme.primary,
+                                        background = if (glassy) Color.Transparent else scheme.onPrimary,
+                                        tint = if (glassy) scheme.onSurface else scheme.primary,
                                         enabled = onSubscribeToggle != null,
                                         onClick = {
                                             haptics.toggle(!isArtistSubscribed)
@@ -402,8 +414,8 @@ fun ExpressiveMiniPlayer(
                                             stringResource(
                                                 if (isLiked) Res.string.remove_from_favorites else Res.string.add_to_favorites,
                                             ),
-                                        background = scheme.onPrimary,
-                                        tint = if (isLiked) scheme.error else scheme.primary,
+                                        background = if (glassy) Color.Transparent else scheme.onPrimary,
+                                        tint = if (isLiked) scheme.error else if (glassy) scheme.onSurface else scheme.primary,
                                         enabled = onLike != null,
                                         onClick = {
                                             haptics.toggle(!isLiked)

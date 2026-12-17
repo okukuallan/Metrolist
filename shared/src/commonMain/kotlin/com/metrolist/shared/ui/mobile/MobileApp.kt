@@ -4,6 +4,7 @@
 
 package com.metrolist.shared.ui.mobile
 
+import com.metrolist.shared.ui.design.glass.GlassBackdropHost
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandHorizontally
@@ -884,7 +885,7 @@ fun MobileApp(
         darkTheme = darkTheme,
         pureBlack = pureBlack,
         seedFromArtwork = artworkSeedColor != null,
-    ) {
+    ) { GlassBackdropHost {
         deviceConnectManager?.let { manager ->
             val deviceState by manager.state.collectAsState()
             DeviceConnectPairingHost(deviceState, manager::approvePairing, manager::rejectPairing)
@@ -2347,7 +2348,7 @@ fun MobileApp(
                 }
             }
         }
-    }
+    } }
 }
 
 @Composable

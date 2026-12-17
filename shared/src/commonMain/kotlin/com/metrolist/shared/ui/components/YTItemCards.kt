@@ -1183,13 +1183,13 @@ fun ListCard(
     isPlaying: Boolean = false,
 ) {
     Row(
-        Modifier.fillMaxWidth().height(48.dp),
+        Modifier.fillMaxWidth().height(56.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Artwork(
             thumbnail,
             icon,
-            modifier = Modifier.squareArtworkSlot(48.dp, artworkAspectRatio).then(artworkModifier),
+            modifier = Modifier.squareArtworkSlot(56.dp, artworkAspectRatio).then(artworkModifier),
             iconSize = 24.dp,
             cover = cover,
             localArtwork = localArtwork,
@@ -1201,12 +1201,11 @@ fun ListCard(
             isCurrent = isCurrent,
             isPlaying = isPlaying,
         )
-        Spacer(Modifier.width(12.dp))
+        Spacer(Modifier.width(14.dp))
         Column(Modifier.weight(1f)) {
             Text(
                 title,
-                style = MaterialTheme.typography.bodyMedium.copy(lineHeight = 17.sp),
-                fontWeight = FontWeight.Medium,
+                style = MaterialTheme.typography.titleMedium,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
                 modifier = titleModifier,
@@ -1214,7 +1213,7 @@ fun ListCard(
             if (subtitle.isNotEmpty()) {
                 Text(
                     subtitle,
-                    style = MaterialTheme.typography.labelSmall.copy(lineHeight = 12.sp),
+                    style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,

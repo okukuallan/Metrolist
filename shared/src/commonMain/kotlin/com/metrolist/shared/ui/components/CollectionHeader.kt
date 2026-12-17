@@ -1,6 +1,12 @@
 package com.metrolist.shared.ui.components
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.Role
+import com.metrolist.shared.ui.design.glass.liquidGlass
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -77,9 +83,24 @@ internal fun CollectionHeader(
                 artwork(Modifier.size(mediumArtworkSize), uiEnhanced(8.dp, 16.dp))
                 CollectionInfoCard(Modifier.weight(1f), content)
             }
-        } else {
-            artwork(Modifier.fillMaxWidth().aspectRatio(1f), uiEnhanced(8.dp, if (isWide) 20.dp else 28.dp))
+        } else if (isWide) {
+            artwork(Modifier.fillMaxWidth().aspectRatio(1f), uiEnhanced(8.dp, 20.dp))
             Spacer(Modifier.height(16.dp))
+            CollectionInfoCard(content = content)
+        } else {
+            // AllanK's list page: a framed cover two-thirds of the page wide, lifted on a soft
+            // shadow, with the name and counts straight on the page under it.
+            val corner = 16.dp
+            Box(Modifier.fillMaxWidth().padding(top = 8.dp), contentAlignment = Alignment.Center) {
+                artwork(
+                    Modifier
+                        .fillMaxWidth(0.68f)
+                        .aspectRatio(1f)
+                        .shadow(22.dp, RoundedCornerShape(corner), ambientColor = Color.Black.copy(alpha = 0.3f), spotColor = Color.Black.copy(alpha = 0.3f)),
+                    corner,
+                )
+            }
+            Spacer(Modifier.height(22.dp))
             CollectionInfoCard(content = content)
         }
         actions?.let {
@@ -94,13 +115,8 @@ fun CollectionInfoCard(
     modifier: Modifier = Modifier,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    Surface(
-        modifier = modifier.fillMaxWidth(),
-        shape = collectionInfoCardShape(),
-        color = MaterialTheme.colorScheme.surfaceContainerHigh,
-    ) {
-        Column(modifier = Modifier.padding(16.dp), content = content)
-    }
+    // AllanK puts the name and counts on the page itself, not in a card.
+    Column(modifier = modifier.fillMaxWidth().padding(horizontal = 4.dp), content = content)
 }
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
@@ -109,10 +125,17 @@ fun DetailBackButton(
     onBackClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    IconButton(
-        onClick = onBackClick,
-        modifier = modifier.padding(start = 8.dp, top = 8.dp).tvFocusHighlight(CircleShape),
-        shapes = IconButtonDefaults.shapes(),
+    // AllanK's round glass back button.
+    Box(
+        modifier =
+            modifier
+                .padding(start = 12.dp, top = 8.dp)
+                .size(48.dp)
+                .tvFocusHighlight(CircleShape)
+                .liquidGlass(CircleShape)
+                .clip(CircleShape)
+                .clickable(role = Role.Button, onClick = onBackClick),
+        contentAlignment = Alignment.Center,
     ) {
         Icon(
             MetrolistIcons.AutoMirrored.Filled.ArrowBack,
@@ -145,18 +168,21 @@ fun CollectionHeaderNavigation(
                 }
                 DetailBackButton(onBackClick)
                 if (onMoreOptions != null) {
-                    IconButton(
-                        onClick = onMoreOptions,
+                    Box(
                         modifier =
                             Modifier
                                 .align(
                                     Alignment.TopEnd,
-                                ).padding(end = 8.dp, top = 8.dp)
+                                ).padding(end = 12.dp, top = 8.dp)
+                                .size(48.dp)
                                 .tvFocusHighlight(CircleShape)
-                                .navigationPopupSource(),
-                        shapes = IconButtonDefaults.shapes(),
+                                .navigationPopupSource()
+                                .liquidGlass(CircleShape)
+                                .clip(CircleShape)
+                                .clickable(role = Role.Button, onClick = onMoreOptions),
+                        contentAlignment = Alignment.Center,
                     ) {
-                        Icon(MetrolistIcons.Default.MoreVert, stringResource(Res.string.more_options))
+                        Icon(MetrolistIcons.Default.MoreHoriz, stringResource(Res.string.more_options))
                     }
                 }
             }

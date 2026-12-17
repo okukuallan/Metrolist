@@ -46,7 +46,7 @@ import com.metrolist.shared.ui.theme.MetrolistShapes
 import com.metrolist.shared.ui.theme.ThemeColorExtractor
 import com.metrolist.shared.ui.theme.animateColorScheme
 import com.metrolist.shared.ui.theme.orIfIllegible
-import com.metrolist.shared.ui.theme.pureBlack
+import com.metrolist.shared.ui.theme.allankSurfaces
 import com.metrolist.shared.ui.theme.shouldUseSystemDynamicColors
 import com.metrolist.shared.ui.theme.themeColorScheme
 import kotlinx.coroutines.Dispatchers
@@ -151,12 +151,9 @@ fun MetrolistTheme(
         }
 
     val colorScheme =
-        remember(baseColorScheme, pureBlack, darkTheme) {
-            if (darkTheme && pureBlack) {
-                baseColorScheme.pureBlack()
-            } else {
-                baseColorScheme
-            }
+        remember(baseColorScheme, darkTheme, themeColor, useSystemDynamicColor) {
+            // AllanK's neutral surfaces; the coral accent only when nothing else chose the colour.
+            baseColorScheme.allankSurfaces(darkTheme, if (useSystemDynamicColor) Color.Unspecified else themeColor)
         }
 
     val motionScheme = remember { MotionScheme.expressive() }

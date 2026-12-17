@@ -46,6 +46,8 @@ internal data class PlayerSheetContainerStyle(
     val expressive: Boolean,
     val elevation: Dp,
     val border: BorderStroke?,
+    // Liquid Glass draws the collapsed body itself; the container's colour only fades in as it opens.
+    val glass: Boolean = false,
 ) {
     fun shape(progress: Float): Shape {
         val clamped = progress.coerceIn(0f, 1f)
@@ -71,13 +73,14 @@ fun PlayerSheetSurface(
     elevation: Dp,
     border: BorderStroke? = null,
     expressive: Boolean = false,
+    glass: Boolean = false,
     onClick: (() -> Unit)? = null,
     content: @Composable () -> Unit,
 ) {
     val container = LocalPlayerSheetContainer.current
     val style =
-        remember(color, cornerRadius, expressive, elevation, border) {
-            PlayerSheetContainerStyle(color, cornerRadius, expressive, elevation, border)
+        remember(color, cornerRadius, expressive, elevation, border, glass) {
+            PlayerSheetContainerStyle(color, cornerRadius, expressive, elevation, border, glass)
         }
     SideEffect { container?.style = style }
     val shape = remember(style) { style.shape(0f) }

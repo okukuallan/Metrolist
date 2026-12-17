@@ -126,7 +126,9 @@ fun TopBarWithPlayer(
                 Spacer(Modifier.weight(1f))
             }
             PlayerControlColors {
-                StandardBottomPlayer(MaterialTheme.colorScheme, toggleWindowFullscreen)
+                androidx.compose.runtime.CompositionLocalProvider(com.metrolist.shared.ui.components.LocalPlainPlayerControls provides true) {
+                    StandardBottomPlayer(MaterialTheme.colorScheme, toggleWindowFullscreen)
+                }
             }
         }
     }
