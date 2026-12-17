@@ -65,6 +65,8 @@ internal actual fun defaultMinimizeToTrayOnClose(): Boolean = OsUtil.isMac
 
 internal actual fun isDesktopMac(): Boolean = OsUtil.isMac
 
+internal actual fun isDesktopWindows(): Boolean = OsUtil.isWindows
+
 private val secretKeys =
     setOf(
         DiscordPendingAuthSessionKey,

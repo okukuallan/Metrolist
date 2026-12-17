@@ -5,6 +5,8 @@
 
 package com.metrolist.desktop.ui.screens.settings
 
+import androidx.compose.ui.graphics.Color
+import com.metrolist.shared.ui.design.glass.windowGlassPane
 import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.WindowInsetsSides
@@ -124,6 +126,7 @@ import java.util.Locale
 
 @Composable
 fun SettingsOverlay(colorScheme: ColorScheme) {
+    val overHyperGlass = com.metrolist.shared.ui.design.glass.hasWindowGlass()
     val formatFileSize = rememberFileSizeFormatter()
     var devtoolsUnlocked by remember { mutableStateOf(Settings.shared.devtoolsUnlocked) }
     val openDevtoolsOnLaunch = remember { UiState.openDevtoolsSettingsRequested }
@@ -389,10 +392,26 @@ fun SettingsOverlay(colorScheme: ColorScheme) {
                     .widthIn(max = 1180.dp)
                     .fillMaxWidth()
                     .heightIn(max = 800.dp)
-                    .fillMaxHeight(),
+                    .fillMaxHeight()
+                    // Over HyperGlass the panel is its own frosted sheet, so the page behind doesn't show through.
+                    .then(
+                        if (overHyperGlass) {
+                            Modifier.windowGlassPane(RoundedCornerShape(32.dp), colorScheme.surface)
+                        } else {
+                            Modifier
+                        },
+                    ),
             shape = RoundedCornerShape(32.dp),
-            colors = CardDefaults.cardColors(containerColor = colorScheme.surface),
-            elevation = CardDefaults.cardElevation(defaultElevation = 8.dp),
+            colors =
+                CardDefaults.cardColors(
+                    containerColor =
+                        when {
+                            overHyperGlass -> Color.Transparent
+                            com.metrolist.desktop.window.WindowGlass.isGlass -> colorScheme.surfaceContainer
+                            else -> colorScheme.surface
+                        },
+                ),
+            elevation = CardDefaults.cardElevation(defaultElevation = if (overHyperGlass) 0.dp else 8.dp),
         ) {
             SharedSettingsScreen(
                 host =

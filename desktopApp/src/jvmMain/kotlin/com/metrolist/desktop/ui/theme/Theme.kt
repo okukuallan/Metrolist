@@ -5,6 +5,7 @@
 
 package com.metrolist.desktop.ui.theme
 
+import com.metrolist.desktop.window.onWindowGlass
 import com.metrolist.shared.ui.theme.allankGraphite
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.MaterialExpressiveTheme
@@ -96,7 +97,7 @@ fun MetrolistTheme(
     ) {
         MaterialExpressiveTheme(
             // AllanK's desktop graphite, unless the user asked for pure black.
-            colorScheme = if (isDark && !pureBlack) MaterialTheme.colorScheme.allankGraphite() else MaterialTheme.colorScheme,
+            colorScheme = (if (isDark && !pureBlack) MaterialTheme.colorScheme.allankGraphite() else MaterialTheme.colorScheme).onWindowGlass(isDark),
             shapes = MaterialTheme.shapes,
             typography = AppTypography(),
             motionScheme = MotionScheme.expressive(),

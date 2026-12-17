@@ -579,21 +579,47 @@ fun FrameWindowScope.WindowsWindowFrame(
         }
     }
 
+    val material = WindowGlass.material
+    val materialApplied = remember { mutableStateOf(false) }
+    LaunchedEffect(procedure, material, darkTheme) {
+        // A solid window keeps the frame exactly as it was until glass has been switched on once.
+        if (material != WindowMaterial.SOLID || materialApplied.value) {
+            applyWindowMaterial(procedure.windowHandle, material, darkTheme)
+            materialApplied.value = true
+        }
+    }
+    val glassBackdrop =
+        if (material == WindowMaterial.HYPERGLASS) {
+            val backdrop = com.metrolist.shared.ui.design.glass.rememberWindowGlassBackdrop()
+            HyperGlassWindowLayer(
+                window = window,
+                hwnd = procedure.windowHandle,
+                dark = darkTheme,
+                backdrop = backdrop,
+                modifier = Modifier.fillMaxSize(),
+            )
+            backdrop
+        } else {
+            null
+        }
+
     Box(
         modifier =
             Modifier
                 .fillMaxSize()
-                // Paint the client area behind the native maximized-frame insets too.
-                .drawBehind { drawRect(Color(window.background.rgb)) }
+                // Paint the client area behind the native maximized-frame insets too, unless the window is glass.
+                .drawBehind { if (material == WindowMaterial.SOLID) drawRect(Color(window.background.rgb)) }
                 .windowInsetsPadding(if (state.placement == WindowPlacement.Maximized) paddingInset else WindowInsets()),
     ) {
         val hoveringFullscreen = remember { mutableStateOf(false) }
-        content(
-            WindowInsets(top = captionHeight),
-            contentPaddingInset.union(WindowInsets(top = captionHeight)),
-            {},
-            ::windowsToggleFullscreen,
-        )
+        com.metrolist.shared.ui.design.glass.ProvideWindowGlass(glassBackdrop, glassRefraction()) {
+            content(
+                WindowInsets(top = captionHeight),
+                contentPaddingInset.union(WindowInsets(top = captionHeight)),
+                {},
+                ::windowsToggleFullscreen,
+            )
+        }
         if (PlayerState.isExpanded) {
             CaptionButton(
                 onClick = {

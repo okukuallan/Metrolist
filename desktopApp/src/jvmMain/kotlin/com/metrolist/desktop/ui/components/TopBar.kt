@@ -7,6 +7,8 @@
 
 package com.metrolist.desktop.ui.components
 
+import com.metrolist.desktop.window.glassPane
+import com.metrolist.desktop.window.shellColor
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateDpAsState
@@ -241,7 +243,7 @@ fun DesktopWindowScope.CustomTitleBar(
                 Modifier
                     .fillMaxWidth()
                     .height(DesktopTitleBarHeight)
-                    .background(colorScheme.surfaceContainer)
+                    .background(shellColor(colorScheme.surfaceContainer))
                     .windowInsetsPadding(LocalCaptionBarInsets.current.only(WindowInsetsSides.Right))
                     .padding(horizontal = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
@@ -310,7 +312,7 @@ fun DesktopWindowScope.CustomTitleBar(
     if (isMacOS && !Settings.shared.enableSystemWindowFrame) {
         val trafficLightOffset = if (UiState.isNativeFullscreen) 0.dp else 78.dp
         Row(
-            modifier = Modifier.fillMaxWidth().height(DesktopTitleBarHeight).background(colorScheme.surfaceContainer),
+            modifier = Modifier.fillMaxWidth().height(DesktopTitleBarHeight).background(shellColor(colorScheme.surfaceContainer)),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             if (trafficLightOffset > 0.dp) Spacer(Modifier.width(trafficLightOffset))
@@ -375,7 +377,7 @@ fun DesktopWindowScope.TopBarWithPlayer(
             },
         )
     val titlebarContent2: @Composable () -> Unit = {
-        val bgColor = colorScheme.surfaceContainer
+        val bgColor = shellColor(colorScheme.surfaceContainer)
         Row(
             modifier =
                 Modifier
@@ -770,7 +772,7 @@ fun DesktopWindowScope.TopBarWithPlayer(
     if (isMacOS && !Settings.shared.enableSystemWindowFrame) {
         val trafficLightOffset = if (UiState.isNativeFullscreen) 0.dp else 78.dp
         Row(
-            modifier = Modifier.fillMaxWidth().height(DesktopTitleBarHeight).background(colorScheme.surfaceContainer),
+            modifier = Modifier.fillMaxWidth().height(DesktopTitleBarHeight).background(shellColor(colorScheme.surfaceContainer)),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             if (trafficLightOffset > 0.dp) Spacer(Modifier.width(trafficLightOffset))
@@ -1004,7 +1006,7 @@ fun M3ExpressiveSearchBar(
     val shortcutBadgeText = if (OsUtil.isMac) "⌘K" else "Ctrl+K"
 
     val searchMusicDesc = stringResource(Res.string.search_music)
-    val searchBarColors = SearchBarDefaults.colors(containerColor = colorScheme.surfaceContainerHigh)
+    val searchBarColors = SearchBarDefaults.colors(containerColor = glassPane(colorScheme.surfaceContainerHigh))
 
     Box(
         modifier =
@@ -1421,7 +1423,7 @@ fun ExpressiveDownloadIndicatorPill(
                                     Modifier
                                         .fillMaxWidth()
                                         .clip(RoundedCornerShape(8.dp))
-                                        .background(colorScheme.surfaceContainer)
+                                        .background(shellColor(colorScheme.surfaceContainer))
                                         .padding(8.dp),
                                 verticalArrangement = Arrangement.spacedBy(4.dp),
                             ) {

@@ -39,7 +39,7 @@ import kotlin.math.sin
  * the drift (paused, reduced motion, or the player off screen).
  */
 @Composable
-internal fun AllankMeshBackdrop(
+fun AllankMeshBackdrop(
     colors: List<Color>,
     base: Color,
     moving: Boolean,

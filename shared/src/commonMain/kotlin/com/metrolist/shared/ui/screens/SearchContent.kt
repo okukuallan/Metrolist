@@ -1367,7 +1367,7 @@ private fun TopResultCard(
                                                 .size(48.dp),
                                         shape = CircleShape,
                                         color = MaterialTheme.colorScheme.onSurface,
-                                        contentColor = MaterialTheme.colorScheme.surface,
+                                        contentColor = MaterialTheme.colorScheme.surface.copy(alpha = 1f),
                                     ) {
                                         Row(
                                             modifier = Modifier.fillMaxSize(),
@@ -1661,7 +1661,7 @@ private fun TopResultCard(
                                                 modifier = Modifier.height(40.dp),
                                                 shape = RoundedCornerShape(100.dp),
                                                 color = MaterialTheme.colorScheme.onSurface,
-                                                contentColor = MaterialTheme.colorScheme.surface,
+                                                contentColor = MaterialTheme.colorScheme.surface.copy(alpha = 1f),
                                             ) {
                                                 Row(
                                                     modifier = Modifier.padding(horizontal = 20.dp),
@@ -1734,7 +1734,7 @@ private fun TopResultCard(
                                         modifier = Modifier.height(36.dp).weight(1f),
                                         shape = RoundedCornerShape(100.dp),
                                         color = MaterialTheme.colorScheme.onSurface,
-                                        contentColor = MaterialTheme.colorScheme.surface,
+                                        contentColor = MaterialTheme.colorScheme.surface.copy(alpha = 1f),
                                     ) {
                                         Row(
                                             modifier = Modifier.fillMaxSize(),

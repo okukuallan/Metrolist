@@ -284,6 +284,17 @@ fun ColorScheme.allankSurfaces(
  * AllanK's desktop dark: a calm graphite page (#1C1C1E), the sidebar a step deeper and raised
  * layers a step lighter each; a whole window of black is harsh on a big screen.
  */
+/** The window's shell (sidebar and the area around pages); the desktop app turns it clear over window glass. */
+object WindowShell {
+    var color: (Color) -> Color = { it }
+
+    /** Fill for controls that sit on the window glass (chips, search, player bar): a light glass pane there. */
+    var pane: (Color) -> Color = { it }
+
+    /** Fill for Settings cards and rows: a faint glass card there instead of a solid Material block. */
+    var card: (Color) -> Color = { it }
+}
+
 fun ColorScheme.allankGraphite(): ColorScheme =
     copy(
         background = Color(0xFF1C1C1E),

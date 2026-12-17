@@ -180,12 +180,16 @@ fun FullscreenPlayerView(
                 ),
     ) {
         if (!fullscreenArtwork) {
-            FullscreenBackdropLayer(
-                playerBackgroundStyle = playerBackgroundStyle,
-                seedColor = seedColor,
-            )
+            if (usesGlassCardPlayer()) {
+                PosterBackdrop(seedColor)
+            } else {
+                FullscreenBackdropLayer(
+                    playerBackgroundStyle = playerBackgroundStyle,
+                    seedColor = seedColor,
+                )
+            }
         }
-        if (!isSolid && !fullscreenArtwork) {
+        if (!isSolid && !fullscreenArtwork && !usesGlassCardPlayer()) {
             val hasArtwork =
                 playerBackgroundStyle == PlayerBackgroundStyle.BLURRED_ARTWORK ||
                     playerBackgroundStyle == PlayerBackgroundStyle.LIQUID

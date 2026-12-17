@@ -59,19 +59,20 @@ on:
       SENTRY_AUTH_TOKEN:
         required: false
       LASTFM_API_KEY:
-        required: true
+        required: false
       LASTFM_SECRET:
-        required: true
+        required: false
       LYPRIO_BASE_URL:
-        required: true
+        required: false
       LYPRIO_HMAC_KEY:
-        required: true
+        required: false
 
 jobs:
   package:
     name: ${{ matrix.arch }}
-    runs-on: ${{ matrix.arch == 'x64' && inputs.x64-use-intel-runner && 'macos-15-intel' || format('blacksmith-6vcpu-macos-15{0}', inputs.flex-scheduling && ';scheduling=flex' || '') }}
-    timeout-minutes: 35
+    # GitHub's own macOS runners: this fork cannot use Metrolist's Blacksmith runners, and they are slower.
+    runs-on: ${{ matrix.arch == 'x64' && 'macos-15-intel' || 'macos-15' }}
+    timeout-minutes: 120
     strategy:
       fail-fast: false
       matrix:

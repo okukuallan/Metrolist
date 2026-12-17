@@ -78,7 +78,7 @@ fun PlaylistHeaderActions(
                 colors =
                     ButtonDefaults.buttonColors(
                         containerColor = MaterialTheme.colorScheme.onSurface,
-                        contentColor = MaterialTheme.colorScheme.surface,
+                        contentColor = MaterialTheme.colorScheme.surface.copy(alpha = 1f),
                     ),
             ) {
                 Icon(MetrolistIcons.Default.PlayArrow, null, Modifier.size(24.dp))

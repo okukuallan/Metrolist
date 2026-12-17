@@ -13,6 +13,10 @@
 
 package com.metrolist.desktop.ui.layouts
 
+import androidx.compose.ui.graphics.Color
+import com.metrolist.shared.ui.design.glass.windowGlassPane
+import com.metrolist.desktop.window.glassRim
+import com.metrolist.desktop.window.shellColor
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
@@ -240,7 +244,7 @@ private fun DesktopNavigationScaffold(
             NavigationSuiteDefaults.colors(
                 wideNavigationRailColors =
                     WideNavigationRailDefaults.colors(
-                        containerColor = colorScheme.surfaceContainer,
+                        containerColor = shellColor(colorScheme.surfaceContainer),
                     ),
             ),
         containerColor = colorScheme.background,
@@ -587,7 +591,7 @@ private fun ColumnScope.MainLayoutContent(
                 modifier =
                     Modifier
                         .fillMaxSize()
-                        .background(colorScheme.surfaceContainer)
+                        .background(shellColor(colorScheme.surfaceContainer))
                         .padding(start = MainContentPadding, end = MainContentPadding, bottom = MainContentPadding),
             ) {
                 StandardContentSurface(
@@ -707,9 +711,9 @@ private fun StandardContentSurface(
     modifier: Modifier = Modifier,
 ) {
     Surface(
-        modifier = modifier,
+        modifier = modifier.glassRim(RoundedCornerShape(16.dp)).windowGlassPane(RoundedCornerShape(16.dp), colorScheme.surface),
         shape = RoundedCornerShape(16.dp),
-        color = colorScheme.surface,
+        color = Color.Transparent,
     ) {
         Box(modifier = Modifier.fillMaxSize()) {
             AppContentHost(

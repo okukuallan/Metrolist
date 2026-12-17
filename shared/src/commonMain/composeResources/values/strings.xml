@@ -3840,6 +3840,27 @@
     <string name="settings_system_window_frame">System window frame</string>
     <!-- Translators: Supporting text beneath the system window frame option in the settings. -->
     <string name="settings_system_window_frame_description">Use the system window frame instead of custom decorations. Requires a restart.</string>
+    <string name="settings_window_glass">Window glass</string>
+    <string name="settings_window_material">Window material</string>
+    <string name="settings_window_material_solid">Solid</string>
+    <string name="settings_window_material_mica">Mica</string>
+    <string name="settings_window_material_mica_alt">Mica Alt</string>
+    <string name="settings_window_material_acrylic">Acrylic</string>
+    <string name="settings_window_material_hyperglass">HyperGlass</string>
+    <string name="settings_window_material_description">Solid is plain. Mica and Mica Alt take a soft tint from your wallpaper. Acrylic frosts the windows behind. HyperGlass frosts and bends what is behind the window live, and uses more battery. Mica, Mica Alt and Acrylic need Windows 11.</string>
+    <string name="settings_glass_frost">Frost</string>
+    <string name="settings_glass_frost_description">How blurred the picture behind the glass is. At the far left the glass is clear.</string>
+    <string name="settings_glass_tint">Tint</string>
+    <string name="settings_glass_tint_description">How much of the theme’s tone lies over the picture.</string>
+    <string name="settings_glass_edge">Refraction</string>
+    <string name="settings_glass_edge_description">How much the glass bends what is behind it, at the window’s edges and round the page and player bar.</string>
+    <string name="settings_glass_colour">Colour</string>
+    <string name="settings_glass_colour_description">How vivid the colours seen through the glass are.</string>
+    <string name="settings_glass_wash">Surface wash</string>
+    <string name="settings_glass_wash_description">How strongly the app’s own panels cover the glass.</string>
+    <string name="settings_glass_freeze">Freeze the glass when the window is behind</string>
+    <string name="settings_glass_freeze_description">Keeps the last picture and stops redrawing while another window is in front, to save battery.</string>
+    <string name="settings_glass_reset">Reset</string>
     <!-- Translators: Option or section label for disable wayland fix in the settings. -->
     <string name="settings_disable_wayland_fix">Disable Wayland scale fix</string>
     <!-- Translators: Supporting text beneath the disable wayland fix option in the settings. -->

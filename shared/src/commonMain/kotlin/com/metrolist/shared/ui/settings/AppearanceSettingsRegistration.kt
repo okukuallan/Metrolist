@@ -36,6 +36,7 @@ import com.metrolist.shared.settings.YouTubeCanvasMode
 import com.metrolist.shared.settings.desktopDefaultOpenTab
 import com.metrolist.shared.settings.desktopDefaultOpenTabs
 import com.metrolist.shared.settings.isDesktopMac
+import com.metrolist.shared.settings.isDesktopWindows
 import com.metrolist.shared.settings.normalizeDefaultOpenTab
 import com.metrolist.shared.settings.updateDefaultOpenTab
 import com.metrolist.shared.ui.icons.MetrolistIcons
@@ -380,6 +381,35 @@ internal fun SettingsUiRegistryBuilder.registerAppearanceSettings(host: SharedSe
                     description = stringResource(Res.string.desktop_show_taskbar_progress_desc),
                     checked = settings.showTaskbarProgress,
                 ) { settings.showTaskbarProgress = it }
+            }
+            if (isDesktopWindows()) {
+                val materialChoices =
+                    listOf(
+                        SettingsChoice("SOLID", stringResource(Res.string.settings_window_material_solid)),
+                        SettingsChoice("MICA", stringResource(Res.string.settings_window_material_mica)),
+                        SettingsChoice("MICA_ALT", stringResource(Res.string.settings_window_material_mica_alt)),
+                        SettingsChoice("ACRYLIC", stringResource(Res.string.settings_window_material_acrylic)),
+                        SettingsChoice("HYPERGLASS", stringResource(Res.string.settings_window_material_hyperglass)),
+                    )
+                val selectedMaterial = materialChoices.firstOrNull { it.id == settings.desktopWindowMaterial } ?: materialChoices.first()
+                group("desktopWindowGlass", stringResource(Res.string.settings_window_glass)) {
+                    choice(
+                        id = "desktopWindowMaterial",
+                        title = stringResource(Res.string.settings_window_material),
+                        description = stringResource(Res.string.settings_window_material_description),
+                        valueLabel = selectedMaterial.label,
+                        choices = materialChoices,
+                        selectedChoiceId = selectedMaterial.id,
+                    ) { settings.desktopWindowMaterial = it }
+                    if (selectedMaterial.id != "SOLID") {
+                        custom(
+                            id = "desktopGlassControls",
+                            title = selectedMaterial.label,
+                        ) {
+                            WindowGlassControls(settings, selectedMaterial.label, hyperGlass = selectedMaterial.id == "HYPERGLASS")
+                        }
+                    }
+                }
             }
             if (host.supportsHyprlandMiniplayerPin) {
                 group("desktopMiniplayer", stringResource(Res.string.miniplayer)) {

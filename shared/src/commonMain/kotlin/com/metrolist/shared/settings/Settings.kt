@@ -1049,6 +1049,15 @@ class Settings(
     var lastHomePageJson by blobPreference("lastHomePageJson")
 
     var enableSystemWindowFrame by preference(false)
+
+    /** AllanK's window material on Windows: SOLID, MICA, MICA_ALT, ACRYLIC or HYPERGLASS. */
+    var desktopWindowMaterial by preference("SOLID")
+    var desktopGlassFrost by preference(46)
+    var desktopGlassTint by preference(28)
+    var desktopGlassEdge by preference(55)
+    var desktopGlassColour by preference(90)
+    var desktopGlassWash by preference(10)
+    var desktopGlassFreeze by preference(true)
     var minimizeToTrayOnClose by preference(defaultMinimizeToTrayOnClose())
     var desktopTrayToggleOnClick by preference(true)
     var showTaskbarProgress by preference(ShowTaskbarProgressKey, false)

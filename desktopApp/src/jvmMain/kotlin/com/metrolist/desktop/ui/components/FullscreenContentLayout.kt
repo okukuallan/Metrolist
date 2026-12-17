@@ -107,7 +107,11 @@ fun FullscreenContentLayout(
     closeButtonContainerColor: Color,
 ) {
     if (isWide) {
-        WidePlayerLayout(currentTrack, toggleWindowFullscreen)
+        if (usesGlassCardPlayer()) {
+            PosterPlayerLayout(currentTrack, toggleWindowFullscreen)
+        } else {
+            WidePlayerLayout(currentTrack, toggleWindowFullscreen)
+        }
         return
     }
     BoxWithConstraints(
@@ -185,7 +189,7 @@ fun FullscreenContentLayout(
  * the artwork so the lyrics get the whole right pane.
  */
 @Composable
-private fun WidePlayerLayout(
+internal fun WidePlayerLayout(
     currentTrack: SongItem?,
     toggleWindowFullscreen: () -> Unit,
 ) {
@@ -321,7 +325,7 @@ private fun WidePlayerControls(
 }
 
 @Composable
-private fun LyricsSection(textSizeMultiplier: Float = 1.2f) {
+internal fun LyricsSection(textSizeMultiplier: Float = 1.2f) {
     val colorScheme = MaterialTheme.colorScheme
     val isSolid = Settings.shared.playerBackgroundStyle == PlayerBackgroundStyle.SOLID
     val lightLiquid =

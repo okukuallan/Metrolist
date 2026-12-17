@@ -418,7 +418,7 @@ internal class ComposeWindowProcedure(
                 )
                 invoke(
                     WinNT.HRESULT::class.java,
-                    arrayOf(windowHandle, 38, IntByReference(2), 4),
+                    arrayOf(windowHandle, 38, IntByReference(com.metrolist.desktop.window.WindowGlass.dwmBackdrop()), 4),
                 )
             }
         }

@@ -295,7 +295,7 @@ internal fun SharedSettingsRegistryScreen(
                         Surface(
                             modifier = Modifier.fillMaxWidth().weight(1f),
                             shape = RoundedCornerShape(28.dp),
-                            color = MaterialTheme.colorScheme.surfaceContainerLow,
+                            color = com.metrolist.shared.ui.theme.WindowShell.color(MaterialTheme.colorScheme.surfaceContainerLow),
                         ) {
                             PredictiveNavigationContent(
                                 targetState = detailPageId,
@@ -1023,7 +1023,9 @@ internal fun SettingsNavigationRow(
     val pressed by interactionSource.collectIsPressedAsState()
     val shape = segmentedGroupShape(first, last, pressed)
     val containerColor by animateColorAsState(
-        if (pressed) MaterialTheme.colorScheme.surfaceContainerHighest else MaterialTheme.colorScheme.surfaceContainer,
+        com.metrolist.shared.ui.theme.WindowShell.card(
+            if (pressed) MaterialTheme.colorScheme.surfaceContainerHighest else MaterialTheme.colorScheme.surfaceContainer,
+        ),
         label = "settingsRootRow",
     )
     Row(
@@ -1362,7 +1364,11 @@ private fun NavigationPaneItem(
     onClick: () -> Unit,
 ) {
     val background by animateColorAsState(
-        if (selected) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surfaceContainer,
+        if (selected) {
+            MaterialTheme.colorScheme.secondaryContainer
+        } else {
+            com.metrolist.shared.ui.theme.WindowShell.card(MaterialTheme.colorScheme.surfaceContainer)
+        },
         label = "settingsNavigationItem",
     )
     Row(

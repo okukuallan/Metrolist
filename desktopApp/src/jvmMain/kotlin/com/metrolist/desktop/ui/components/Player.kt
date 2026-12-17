@@ -7,6 +7,10 @@
 
 package com.metrolist.desktop.ui.components
 
+import com.metrolist.shared.ui.design.glass.windowGlassPane
+import com.metrolist.desktop.window.glassRim
+import com.metrolist.desktop.window.glassPane
+import com.metrolist.desktop.window.WindowGlass
 import com.metrolist.shared.ui.player.AllankSeekTrack
 import com.metrolist.shared.ui.player.AllankTransport
 import androidx.compose.material3.LocalContentColor
@@ -572,9 +576,15 @@ fun StandardBottomPlayer(
                 .cursorContextMenu(playerMenu)
                 // AllanK's player floats as a rounded bar over the window's foot.
                 .padding(start = 12.dp, end = 12.dp, top = 4.dp, bottom = 10.dp)
-                .shadow(18.dp, RoundedCornerShape(26.dp), ambientColor = Color.Black.copy(alpha = 0.35f), spotColor = Color.Black.copy(alpha = 0.35f))
-                .clip(RoundedCornerShape(26.dp))
-                .background(colorScheme.surfaceContainerHigh),
+                .then(
+                    // A shadow would show through the see-through bar, so glass gets a lit rim instead.
+                    if (WindowGlass.isGlass) {
+                        Modifier.glassRim(RoundedCornerShape(26.dp))
+                    } else {
+                        Modifier.shadow(18.dp, RoundedCornerShape(26.dp), ambientColor = Color.Black.copy(alpha = 0.35f), spotColor = Color.Black.copy(alpha = 0.35f))
+                    },
+                ).clip(RoundedCornerShape(26.dp))
+                .windowGlassPane(RoundedCornerShape(26.dp), glassPane(colorScheme.surfaceContainerHigh)),
     ) {
         Column(modifier = Modifier.fillMaxWidth()) {
             StandardPlayerProgress(colorScheme)

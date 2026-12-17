@@ -9,12 +9,14 @@
 
 package com.metrolist.shared.ui.design.glass
 
+import androidx.compose.ui.draw.blur
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.shape.CornerBasedShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
@@ -271,3 +273,108 @@ private fun DrawScope.touchLight(
         ),
     )
 }
+
+/**
+ * HyperGlass for a whole window: [picture] is what sits behind the window (captured by the desktop
+ * shell), drawn frosted, coloured and bent at the window's edges like a slab of glass, under a [tint].
+ * [frost] blurs, [saturation] lifts colour (1 = as is), [edge] is how far in from the edge the bending reaches.
+ */
+@Composable
+fun HyperGlassWindowBackdrop(
+    picture: androidx.compose.ui.graphics.ImageBitmap?,
+    backdrop: WindowGlassBackdrop,
+    tint: Color,
+    saturation: Float,
+    refraction: androidx.compose.ui.unit.Dp,
+    cornerRadius: androidx.compose.ui.unit.Dp,
+    modifier: Modifier = Modifier,
+) {
+    val colour =
+        remember(saturation) {
+            androidx.compose.ui.graphics.ColorFilter.colorMatrix(
+                androidx.compose.ui.graphics.ColorMatrix().apply { setToSaturation(saturation) },
+            )
+        }
+    val shape = androidx.compose.foundation.shape.RoundedCornerShape(cornerRadius)
+    Box(modifier) {
+        // The frosted picture and tint are recorded once; the window's rim and the glass panes inside bend them.
+        Box(Modifier.fillMaxSize().layerBackdrop(backdrop.layer)) {
+            if (picture != null) {
+                androidx.compose.foundation.Image(
+                    bitmap = picture,
+                    contentDescription = null,
+                    modifier = Modifier.fillMaxSize(),
+                    contentScale = androidx.compose.ui.layout.ContentScale.FillBounds,
+                    colorFilter = colour,
+                )
+                Box(Modifier.fillMaxSize().background(tint))
+            } else {
+                Box(Modifier.fillMaxSize().background(tint.copy(alpha = 1f)))
+            }
+        }
+        if (refraction.value > 0.5f && isRuntimeShaderSupported()) {
+            Box(
+                Modifier.fillMaxSize().drawBackdrop(
+                    backdrop = backdrop.layer,
+                    shape = { shape },
+                    effects = {
+                        val depth = minOf(refraction.toPx(), size.minDimension * 0.3f)
+                        lens(depth, depth * 2f, depthEffect = true)
+                    },
+                ),
+            )
+        }
+    }
+}
+
+/** The desktop window's HyperGlass picture, shared so glass panes inside the window can bend it too. */
+@Stable
+class WindowGlassBackdrop internal constructor(
+    internal val layer: LayerBackdrop,
+)
+
+@Composable
+fun rememberWindowGlassBackdrop(): WindowGlassBackdrop {
+    val layer = rememberLayerBackdrop()
+    return remember(layer) { WindowGlassBackdrop(layer) }
+}
+
+private val LocalWindowGlass = androidx.compose.runtime.compositionLocalOf<WindowGlassBackdrop?> { null }
+private val LocalWindowGlassRefraction = androidx.compose.runtime.compositionLocalOf { 0.dp }
+
+/** Lets [windowGlassPane]s inside [content] bend the window's HyperGlass picture. */
+@Composable
+fun ProvideWindowGlass(
+    backdrop: WindowGlassBackdrop?,
+    refraction: androidx.compose.ui.unit.Dp,
+    content: @Composable () -> Unit,
+) {
+    CompositionLocalProvider(LocalWindowGlass provides backdrop, LocalWindowGlassRefraction provides refraction, content = content)
+}
+
+/** True when a HyperGlass picture lies behind this part of the window. */
+@Composable
+fun hasWindowGlass(): Boolean = LocalWindowGlass.current != null
+
+/**
+ * A glass pane on the window: over HyperGlass it shows the picture behind bent at its rim (refraction) under
+ * [fill]; elsewhere it is just [fill].
+ */
+@Composable
+fun Modifier.windowGlassPane(
+    shape: Shape,
+    fill: Color,
+): Modifier {
+    val backdrop = LocalWindowGlass.current ?: return this.background(fill, shape)
+    val refraction = LocalWindowGlassRefraction.current
+    return this.drawBackdrop(
+        backdrop = backdrop.layer,
+        shape = { shape },
+        effects = {
+            val depth = minOf(refraction.toPx(), size.minDimension * 0.35f)
+            if (depth > 1f && isRuntimeShaderSupported()) lens(depth, depth * 1.6f, depthEffect = true)
+        },
+        onDrawSurface = { drawRect(fill) },
+    )
+}
+

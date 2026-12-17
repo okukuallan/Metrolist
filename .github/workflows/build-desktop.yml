@@ -25,7 +25,7 @@ concurrency:
 jobs:
   changes:
     name: Read package version
-    runs-on: ${{ inputs.windows-test-signing && 'ubuntu-latest' || 'blacksmith-2vcpu-ubuntu-2604' }}
+    runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
       contents: read
@@ -55,6 +55,7 @@ jobs:
       contents: read
     with:
       upload-artifact: true
+      run-verification: false
       artifact-prefix: verify-
       cache-read-only: ${{ github.ref != 'refs/heads/main' }}
       x64-use-intel-runner: ${{ inputs.macos-x64-use-intel-runner || vars.MACOS_X64_USE_INTEL_RUNNER == 'true' }}

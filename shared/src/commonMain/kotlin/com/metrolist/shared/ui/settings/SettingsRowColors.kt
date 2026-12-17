@@ -8,5 +8,6 @@ import androidx.compose.ui.unit.dp
 fun ColorScheme.settingsRowContainerColor(pressed: Boolean = false): Color {
     val container = if (pressed) surfaceContainerHighest else surfaceContainerHigh
     // Pure black collapses container tokens; tonal elevation retains the theme's surface tint.
-    return if (container == background) surfaceColorAtElevation(if (pressed) 12.dp else 6.dp) else container
+    val solid = if (container == background) surfaceColorAtElevation(if (pressed) 12.dp else 6.dp) else container
+    return com.metrolist.shared.ui.theme.WindowShell.card(solid)
 }

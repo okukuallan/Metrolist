@@ -82,6 +82,7 @@ private fun SkiaImage.scaledTo(maxWidth: Int): SkiaImage {
 
 private data class ArtworkThemeData(
     val seedColor: Color,
+    val palette: CoverPalette? = null,
 )
 
 private val artworkThemeCache =
@@ -96,6 +97,27 @@ internal fun UpdateArtworkTheme() {
     val url = PlayerState.currentArtworkUrl.orEmpty()
     val canonicalUrl = remember(url) { canonicalArtworkUrl(url) }
     val enabled = Settings.shared.materialYouEnabled && Settings.shared.dynamicTheme && !Settings.shared.matugenTheme
+    LaunchedEffect(canonicalUrl) {
+        val theme =
+            if (canonicalUrl.isBlank()) {
+                null
+            } else {
+                try {
+                    withContext(Dispatchers.IO) {
+                        artworkThemeCacheMutex.withLock { artworkThemeCache[canonicalUrl] }
+                            ?: loadArtworkTheme(context, url).also { theme ->
+                                artworkThemeCacheMutex.withLock { artworkThemeCache[canonicalUrl] = theme }
+                            }
+                    }
+                } catch (e: kotlin.coroutines.cancellation.CancellationException) {
+                    throw e
+                } catch (_: Throwable) {
+                    null
+                }
+            }
+        UiState.coverAccentColor = theme?.seedColor
+        UiState.coverPalette = theme?.palette
+    }
     LaunchedEffect(canonicalUrl, enabled) {
         if (!enabled) return@LaunchedEffect
         updateArtworkTheme(canonicalUrl) { artworkUrl ->
@@ -229,6 +251,7 @@ private suspend fun loadArtworkTheme(
             val extractor = ThemeColorExtractor()
             ArtworkThemeData(
                 seedColor = extractor.extractSeedColor(sampledImage),
+                palette = runCatching { coverPaletteFrom(bitmap) }.getOrNull(),
             )
         } finally {
             if (sampledImage !== rawImage) sampledImage.close()

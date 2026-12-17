@@ -1,5 +1,6 @@
 package com.metrolist.shared.ui.components
 
+import com.metrolist.shared.ui.theme.WindowShell
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.horizontalScroll
@@ -147,10 +148,10 @@ fun ExpressiveFilterChip(
         shapes = ToggleButtonDefaults.shapesFor(ButtonDefaults.ExtraSmallContainerHeight),
         colors =
             ToggleButtonDefaults.colors(
-                containerColor = MaterialTheme.colorScheme.surfaceContainer,
+                containerColor = WindowShell.pane(MaterialTheme.colorScheme.surfaceContainer),
                 contentColor = MaterialTheme.colorScheme.onSurface,
                 checkedContainerColor = MaterialTheme.colorScheme.onSurface,
-                checkedContentColor = MaterialTheme.colorScheme.surface,
+                checkedContentColor = MaterialTheme.colorScheme.surface.copy(alpha = 1f),
             ),
         contentPadding = ButtonDefaults.ExtraSmallContentPadding,
         modifier =

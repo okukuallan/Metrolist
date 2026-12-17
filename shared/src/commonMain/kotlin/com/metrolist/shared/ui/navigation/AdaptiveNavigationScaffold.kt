@@ -3,6 +3,7 @@
 package com.metrolist.shared.ui.navigation
 
 import com.metrolist.shared.ui.design.glass.glassSource
+import com.metrolist.shared.ui.theme.WindowShell
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Spring
@@ -401,7 +402,7 @@ fun <T> AdaptiveNavigationScaffold(
                     Modifier
                         .weight(1f)
                         .fillMaxWidth()
-                        .then(if (desktopRail) Modifier.background(MaterialTheme.colorScheme.surfaceContainer) else Modifier),
+                        .then(if (desktopRail) Modifier.background(WindowShell.color(MaterialTheme.colorScheme.surfaceContainer)) else Modifier),
                 ) {
                     Box(
                         Modifier
@@ -491,7 +492,7 @@ private fun <T> DesktopWideNavigationRail(
                 Modifier
                     .width(animatedWidth)
                     .fillMaxHeight(),
-            color = MaterialTheme.colorScheme.surfaceContainer,
+            color = WindowShell.color(MaterialTheme.colorScheme.surfaceContainer),
         ) {
             Column(
                 modifier = Modifier.fillMaxSize(),

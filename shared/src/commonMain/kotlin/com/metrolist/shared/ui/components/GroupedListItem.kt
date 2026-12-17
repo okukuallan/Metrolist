@@ -26,7 +26,7 @@ fun GroupedListItem(
     val colors =
         animateCurrentSongColors(
             isCurrent = isCurrent,
-            container = if (isSelected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainer,
+            container = if (isSelected) MaterialTheme.colorScheme.primaryContainer else com.metrolist.shared.ui.theme.WindowShell.card(MaterialTheme.colorScheme.surfaceContainer),
         )
 
     Box(modifier.padding(bottom = if (index < count - 1) 3.dp else 0.dp)) {

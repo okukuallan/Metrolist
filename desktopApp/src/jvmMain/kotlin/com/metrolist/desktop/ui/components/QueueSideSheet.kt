@@ -63,6 +63,7 @@ internal fun DesktopQueueContent(
     onDismiss: () -> Unit,
     colorScheme: ColorScheme = MaterialTheme.colorScheme,
     modifier: Modifier = Modifier,
+    glass: Boolean = false,
 ) {
     val queueState by PlayerState.queue.state.collectAsState()
     val metadataRevision by SongMetadataState.revision.collectAsState()
@@ -180,8 +181,9 @@ internal fun DesktopQueueContent(
     Surface(
         modifier = modifier.fillMaxHeight(),
         shape = RoundedCornerShape(16.dp),
-        color = colorScheme.surface,
-        tonalElevation = 1.dp,
+        // In the glass card player the queue sits on a glass panel, so it draws no surface of its own.
+        color = if (glass) androidx.compose.ui.graphics.Color.Transparent else colorScheme.surface,
+        tonalElevation = if (glass) 0.dp else 1.dp,
     ) {
         Box(Modifier.fillMaxSize()) {
             QueueScreen(

@@ -222,6 +222,7 @@ fun PlayerTrackHeader(
     titleStyle: TextStyle = MaterialTheme.typography.headlineMedium.copy(fontSize = 24.sp, lineHeight = 32.sp),
     artistStyle: TextStyle = MaterialTheme.typography.titleMedium.copy(fontSize = 12.sp, lineHeight = 16.sp),
     actions: (@Composable () -> Unit)? = null,
+    titleMaxLines: Int = 1,
 ) {
     val fullscreenTextColor = LocalFullscreenArtworkTextColor.current
     val metadataColor by animateColorAsState(fullscreenTextColor ?: textColor, label = "PlayerMetadataColor")
@@ -238,8 +239,8 @@ fun PlayerTrackHeader(
                 style = titleStyle,
                 fontWeight = FontWeight.Bold,
                 color = metadataColor,
-                maxLines = 1,
-                softWrap = false,
+                maxLines = titleMaxLines,
+                softWrap = titleMaxLines > 1,
                 overflow = TextOverflow.Ellipsis,
                 modifier =
                     Modifier
@@ -253,7 +254,8 @@ fun PlayerTrackHeader(
                                 PlaylistAlbumState.openSongAlbum(song)
                             }
                         }.playbackMarquee(
-                            iterations = if (UiState.videoFullscreenObscuresPlayer) 0 else 1,
+                            // A title allowed to wrap has room for itself and never scrolls.
+                            iterations = if (UiState.videoFullscreenObscuresPlayer || titleMaxLines > 1) 0 else 1,
                             initialDelayMillis = 2000,
                             velocity = 30.dp,
                         ),
@@ -579,7 +581,7 @@ fun PlayerCoreContent(
 }
 
 @Composable
-fun PlayerProgressSection() {
+fun PlayerProgressSection(color: Color? = null) {
     val bufferedPosition = PlayerState.playbackBufferedPosition.collectAsSecondsState()
     val duration by PlayerState.playbackDuration.collectAsState()
     val isPlaying = PlayerState.isPlaying
@@ -701,7 +703,7 @@ fun PlayerProgressSection() {
                         pendingSeekTargetMs = targetMs
                     }
                 },
-                color = playerContentColor(),
+                color = color ?: playerContentColor(),
                 modifier =
                     Modifier
                         .fillMaxWidth()

@@ -351,7 +351,7 @@ private fun DesktopWindowScope.AppContent(
             if (isExpandedPlayerVisible && !UiState.showSettings && !UiState.isRefreshingApp) {
                 Settings.shared.playerBackgroundStyle != PlayerBackgroundStyle.SOLID || !colorScheme.surfaceContainer.isLight()
             } else {
-                !colorScheme.background.isLight()
+                !colorScheme.surfaceContainer.isLight()
             },
         )
         var onboardingComplete by remember { mutableStateOf(Settings.shared.desktopOnboardingComplete) }
@@ -389,12 +389,13 @@ private fun DesktopWindowScope.AppContent(
         }
         LaunchedEffect(colorScheme) {
             try {
-                val bg = colorScheme.background.toArgb()
+                val solidBackground = if (colorScheme.background.alpha < 1f) colorScheme.surfaceContainer else colorScheme.background
+                val bg = solidBackground.toArgb()
                 val fg = colorScheme.onSurface.toArgb()
                 val border = colorScheme.outline.toArgb()
-                val dark = colorScheme.background.luminance() < 0.5f
+                val dark = solidBackground.luminance() < 0.5f
                 ComposeTrayManager.setThemeColors(bg, fg, border, dark)
-                if (!isLinux) {
+                if (!isLinux && colorScheme.background.alpha >= 1f) {
                     awtWindow?.background = colorScheme.background.toAwtColor()
                 }
             } catch (_: Exception) {
@@ -753,6 +754,19 @@ private fun DesktopWindowScope.ThemeWindowBackground(color: Color) {
     val window = awtWindow as? ComposeWindow ?: return
     SideEffect {
         val background = color.toAwtColor()
+        if (OsUtil.isWindows && color.alpha < 1f) {
+            // Over Windows glass the frame stays decorated (it can't take a see-through colour); clear the drawing layer instead.
+            val clear = AwtColor(0, 0, 0, 0)
+            listOf(window.rootPane, window.layeredPane, window.contentPane as? javax.swing.JComponent).forEach { pane ->
+                pane?.isOpaque = false
+                pane?.background = clear
+            }
+            window.findSkiaLayer()?.let { layer ->
+                layer.background = clear
+                layer.canvas.background = clear
+            }
+            return@SideEffect
+        }
         window.background = background
         window.contentPane.background = background
         window.findSkiaLayer()?.let { layer ->
@@ -1118,6 +1132,12 @@ private fun runDesktopApp(args: Array<String>) {
         environment = System.getenv("SKIKO_RENDER_API"),
         property = System.getProperty("skiko.renderApi"),
     )?.let { System.setProperty("skiko.renderApi", it) }
+    // Window glass shows through only with OpenGL: Direct3D paints the see-through parts black.
+    if (OsUtil.isWindows && com.metrolist.desktop.window.WindowGlass.isGlass &&
+        System.getProperty("skiko.renderApi") == null && System.getenv("SKIKO_RENDER_API") == null
+    ) {
+        System.setProperty("skiko.renderApi", "OPENGL")
+    }
     if (OsUtil.isMac) {
         System.setProperty("apple.awt.enableTemplateImages", "true")
         // Without this AppKit keeps the Aqua (light) title bar even in Dark Mode.

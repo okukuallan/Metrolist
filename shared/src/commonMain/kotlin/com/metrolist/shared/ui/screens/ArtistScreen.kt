@@ -1191,7 +1191,7 @@ private fun ArtistHeader(
                                     .clickable(enabled = actionsEnabled, role = Role.Button, onClickLabel = playLabel, onClick = onPlayAllClick),
                                 contentAlignment = Alignment.Center,
                             ) {
-                                Icon(MetrolistIcons.Filled.PlayArrow, playLabel, Modifier.size(40.dp), tint = MaterialTheme.colorScheme.surface)
+                                Icon(MetrolistIcons.Filled.PlayArrow, playLabel, Modifier.size(40.dp), tint = MaterialTheme.colorScheme.surface.copy(alpha = 1f))
                             }
                             if (showSubscribe) {
                                 Box(contentAlignment = Alignment.Center) {

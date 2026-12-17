@@ -19,6 +19,12 @@ import com.metrolist.shared.ui.theme.resolveThemeSeedColor
 
 object UiState {
     internal var artworkSeedColor by mutableStateOf<Color?>(null)
+
+    /** The playing cover's main colour, worked out whatever the theme settings, for the player's background. */
+    internal var coverAccentColor by mutableStateOf<Color?>(null)
+
+    /** The playing cover's colours for the Poster player: its main colour in three depths and a contrasting accent. */
+    internal var coverPalette by mutableStateOf<com.metrolist.desktop.ui.components.CoverPalette?>(null)
     val seedColor: Color
         get() =
             MatugenColors.palette?.sourceColor ?: resolveDesktopSeedColor(
