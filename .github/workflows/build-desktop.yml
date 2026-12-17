@@ -1,9 +1,6 @@
 name: Build Desktop
 
 on:
-  # This fork builds the macOS app on every push to its redesign branch.
-  push:
-    branches: [allank-design]
   workflow_dispatch:
     inputs:
       macos-x64-use-intel-runner:
@@ -52,7 +49,7 @@ jobs:
 
   macos:
     name: macOS packages
-    if: (github.event_name == 'workflow_dispatch' || github.event_name == 'push') && !inputs.windows-manager && !inputs.windows-test-signing
+    if: github.event_name == 'workflow_dispatch' && !inputs.windows-manager && !inputs.windows-test-signing
     uses: ./.github/workflows/reusable-desktop-macos.yml
     permissions:
       contents: read
