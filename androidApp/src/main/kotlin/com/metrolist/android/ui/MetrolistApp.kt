@@ -823,7 +823,7 @@ fun MetrolistApp(
         val hasDesktopCaption = shouldUseDesktopCaption(Build.VERSION.SDK_INT, captionHeight, useDesktopLayout, statusBarHeight)
         val shouldShowNavigationBar =
             (useDesktopUi || currentRoute in topLevelRoutes) &&
-                !(currentRoute == Screen.Search && searchResultsVisible)
+                true // AllanK mockup: the tab bar stays under search results too.
         val usesDirectionalNavigation = isAndroidTv || isAutomotive
         val navigationSuiteType = adaptiveLayout.navigationSuiteType
         val useNavigationRail = !navigationSuiteType.isNavigationBar

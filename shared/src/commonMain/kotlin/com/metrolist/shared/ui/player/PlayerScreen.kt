@@ -1698,12 +1698,36 @@ fun PlayerScreen(
                                     )
                                 ) {
                                     if (allankPlayer && !useLandscapeLayout) {
-                                        // AllanK's phone player: a dark tone of the cover, lit from behind the artwork.
+                                        // AllanK's phone player: the cover itself, blurred to fill the screen (immersive, like the
+                                        // Windows Poster player), over its own colours, darkened only toward the controls.
                                         AllankCoverGlowBackdrop(
                                             colors = gradientColorStops.map { it.second },
                                             playing = isPlaying && LocalPlayerBackgroundAnimating.current,
                                             glowCenterY = 0.36f,
                                             modifier = Modifier.fillMaxSize(),
+                                        )
+                                        val immersiveUrl = currentSong?.displayThumbnail
+                                        if (immersiveUrl != null) {
+                                            PlayerBackgroundArtwork(immersiveUrl, artworkCrossfade) { backgroundUrl ->
+                                                BlurredArtworkBackground(
+                                                    url = backgroundUrl,
+                                                    modifier = Modifier.fillMaxSize(),
+                                                    blurRadiusPx = playerBackgroundBlurRadiusPx * 0.6f,
+                                                    pendingScrimAlpha = 0f,
+                                                    crossfade = true,
+                                                )
+                                            }
+                                        }
+                                        Box(
+                                            Modifier
+                                                .fillMaxSize()
+                                                .background(
+                                                    Brush.verticalGradient(
+                                                        0f to Color.Black.copy(alpha = 0.10f),
+                                                        0.5f to Color.Black.copy(alpha = 0.08f),
+                                                        1f to Color.Black.copy(alpha = 0.42f),
+                                                    ),
+                                                ),
                                         )
                                     } else if (playerBackground == PlayerBackgroundStyle.ANIMATED_GRADIENT) {
                                         // AllanK's moving mesh of the cover's colours.
@@ -2896,7 +2920,8 @@ fun PlayerScreen(
                                                 timingOffsetMs = uiState.lyricsOffsetMs,
                                                 isPlaying = isPlaying,
                                                 showLyrics = showActiveLyrics && !uiState.isLyricsVisible,
-                                                textColor = textBackgroundColor,
+                                                // AllanK look: the lyric line under the title is white, not the accent.
+                                                textColor = Color.White,
                                                 isCasting = castState.isConnected,
                                                 isBuffering = castState.isBuffering,
                                                 modifier = Modifier.fillMaxWidth().padding(top = 6.dp),

@@ -223,8 +223,14 @@ fun SpeedDialGrid(
         contentIndex: Int,
         surpriseIndex: Int,
         itemModifier: Modifier,
+        captionBelow: Boolean = false,
     ) {
-        if (showSurprise && contentIndex == surpriseIndex) {
+        if (showSurprise && contentIndex == surpriseIndex && captionBelow) {
+            // Names sit under the covers here, so the dice keeps a square cover slot with an empty caption line.
+            Column(itemModifier) {
+                Cell(contentIndex, surpriseIndex, Modifier.fillMaxWidth().aspectRatio(1f))
+            }
+        } else if (showSurprise && contentIndex == surpriseIndex) {
             Dice(
                 isPinned = surprisePinned,
                 onShowMenu = onShowSurpriseMenu,
@@ -252,6 +258,7 @@ fun SpeedDialGrid(
                 item = item,
                 isPinned = item.id in pinnedIdSet,
                 modifier = itemModifier,
+                captionBelow = captionBelow,
                 onClick = {
                     pendingRoll = null
                     onItemClick(item)
@@ -338,7 +345,7 @@ fun SpeedDialGrid(
             val itemsPerPage = layout.itemsPerPage
             val surpriseIndex = if (surpriseAtEndOfFirstPage) items.size.coerceAtMost(itemsPerPage - 1) else 0
             val tileSize = (width - itemGap * (layout.columns - 1)) / layout.columns
-            val pageHeight = tileSize * layout.rows + itemGap * (layout.rows - 1)
+            val pageHeight = (tileSize + SpeedDialCaptionHeight) * layout.rows + itemGap * (layout.rows - 1)
             val pagerState = rememberPagerState(pageCount = { (contentCount + itemsPerPage - 1) / itemsPerPage })
             val flingBehavior = PagerDefaults.flingBehavior(pagerState)
             Column(pagerModifier) {
@@ -368,7 +375,7 @@ fun SpeedDialGrid(
                                     val contentIndex = page * itemsPerPage + row * layout.columns + col
                                     if (contentIndex < contentCount) {
                                         key(contentKey(contentIndex, surpriseIndex)) {
-                                            Cell(contentIndex, surpriseIndex, Modifier.weight(1f).fillMaxHeight())
+                                            Cell(contentIndex, surpriseIndex, Modifier.weight(1f).fillMaxHeight(), captionBelow = true)
                                         }
                                     } else {
                                         Spacer(Modifier.weight(1f).fillMaxHeight())
@@ -463,9 +470,38 @@ fun SpeedDialGridItem(
     isPlaying: Boolean = false,
     enabled: Boolean = true,
     rollHighlight: Float = 0f,
+    captionBelow: Boolean = false,
+    showCaption: Boolean = true,
 ) {
     if (item.isHiddenByAiLabel()) return
     val displayItem = if (item is PlaylistItem) localizedBuiltinPlaylist(item) else item
+    if (captionBelow) {
+        // AllanK phone look: the cover alone, with its name underneath instead of over a dark scrim.
+        Column(modifier, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            SpeedDialGridItem(
+                item = item,
+                isPinned = isPinned,
+                onClick = onClick,
+                modifier = Modifier.fillMaxWidth().aspectRatio(1f),
+                onShowMenu = onShowMenu,
+                onShowSecondaryMenu = onShowSecondaryMenu,
+                isCurrent = isCurrent,
+                isPlaying = isPlaying,
+                enabled = enabled,
+                rollHighlight = rollHighlight,
+                showCaption = false,
+            )
+            Text(
+                text = (item as? SongItem)?.let { SongMetadataState.displayed(it) }?.title ?: displayItem.title,
+                style = MaterialTheme.typography.titleSmall,
+                fontWeight = FontWeight.SemiBold,
+                color = MaterialTheme.colorScheme.onSurface,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+        return
+    }
     val multilineSongTitle = item is SongItem && !item.isPodcast && Settings.shared.multilineSongTitles
     var captionHeightPx by remember { mutableIntStateOf(0) }
     val shape = RoundedCornerShape(uiEnhanced(ThumbnailCornerRadius, 12.dp))
@@ -520,7 +556,7 @@ fun SpeedDialGridItem(
             )
         }
 
-        Box(
+        if (showCaption) Box(
             modifier =
                 Modifier
                     .fillMaxSize()
@@ -544,7 +580,7 @@ fun SpeedDialGridItem(
             )
         }
 
-        Row(
+        if (showCaption) Row(
             modifier =
                 Modifier
                     .align(Alignment.BottomStart)
@@ -591,6 +627,8 @@ fun SpeedDialGridItem(
         }
     }
 }
+
+private val SpeedDialCaptionHeight = 26.dp
 
 private val DiceCornerRadius = 12.dp
 private val DiceRestingShape = RoundedCornerShape(DiceCornerRadius)

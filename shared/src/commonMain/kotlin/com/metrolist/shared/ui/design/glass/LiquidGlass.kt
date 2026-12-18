@@ -116,6 +116,7 @@ fun Modifier.liquidGlass(
     tint: Color = Color.Unspecified,
     touchResponse: Boolean = true,
     swell: Boolean = true,
+    bend: Boolean = true,
 ): Modifier {
     val inPage = LocalInsideGlassSource.current
     val backdrop = LocalGlassBackdrop.current.takeUnless { inPage }
@@ -146,7 +147,7 @@ fun Modifier.liquidGlass(
                 // Deep enough that the glass reads as thick, never past the middle of a short pill.
                 val depth = minOf(30.dp.toPx(), size.minDimension * 0.42f).coerceAtLeast(0f)
                 // The lens only knows rounded rectangles; a morphing or polygon shape gets frost without bending.
-                if (shape is CornerBasedShape) {
+                if (bend && shape is CornerBasedShape) {
                     lens(depth, 62.dp.toPx() * depth / 30.dp.toPx(), depthEffect = true, chromaticAberration = true)
                 }
             },

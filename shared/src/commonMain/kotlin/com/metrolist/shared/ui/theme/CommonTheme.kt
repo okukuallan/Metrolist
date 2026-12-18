@@ -293,6 +293,12 @@ object WindowShell {
 
     /** Fill for Settings cards and rows: a faint glass card there instead of a solid Material block. */
     var card: (Color) -> Color = { it }
+
+    /** True while the window is glass (Windows Mica, Acrylic or HyperGlass), so pages can drop solid strips. */
+    val isGlass: Boolean get() = card(Color.Magenta) != Color.Magenta
+
+    /** A top bar's fill: clear on the window glass, [color] otherwise. */
+    fun bar(color: Color): Color = if (isGlass) Color.Transparent else color
 }
 
 fun ColorScheme.allankGraphite(): ColorScheme =

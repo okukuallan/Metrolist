@@ -5,6 +5,7 @@
 
 package com.metrolist.shared.ui.components
 
+import com.metrolist.shared.ui.theme.WindowShell
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -126,7 +127,7 @@ fun CollectionFilterBar(
 
     val searchBarColors =
         SearchBarDefaults.colors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+            containerColor = WindowShell.pane(MaterialTheme.colorScheme.surfaceContainerHigh),
         )
     val filterScrollState = rememberScrollState()
 
@@ -193,6 +194,8 @@ fun CollectionFilterBar(
                     leadingButton = {
                         SplitButtonDefaults.TonalLeadingButton(
                             onClick = { sortExpanded = true },
+                            // AllanK mockup: faint glass instead of a tonal Material fill on phones.
+                            colors = ButtonDefaults.filledTonalButtonColors(containerColor = if (com.metrolist.shared.utils.isDesktop) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.10f), contentColor = MaterialTheme.colorScheme.onSurface),
                             enabled = !reorderMode,
                             modifier =
                                 Modifier
@@ -216,7 +219,7 @@ fun CollectionFilterBar(
                     },
                     trailingButton = {
                         SplitButtonDefaults.TrailingButton(
-                            colors = ButtonDefaults.filledTonalButtonColors(),
+                            colors = ButtonDefaults.filledTonalButtonColors(containerColor = if (com.metrolist.shared.utils.isDesktop) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.10f), contentColor = MaterialTheme.colorScheme.onSurface),
                             elevation = ButtonDefaults.filledTonalButtonElevation(),
                             onClick = {
                                 onSortDirectionChange(

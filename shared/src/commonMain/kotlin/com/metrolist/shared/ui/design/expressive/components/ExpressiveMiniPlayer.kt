@@ -221,7 +221,20 @@ fun ExpressiveMiniPlayer(
             Modifier
                 .fillMaxWidth()
                 // Dragged sideways to skip, so it keeps the light under the finger but not the swell.
-                .then(if (glassy) Modifier.liquidGlass(RoundedCornerShape(ExpressiveMiniPlayerCornerRadius), swell = false) else Modifier)
+                .then(
+                    if (glassy) {
+                        // AllanK mockup: dark smoked glass, so the cover under it reads as a soft glow, not a smear.
+                        Modifier.liquidGlass(
+                            RoundedCornerShape(ExpressiveMiniPlayerCornerRadius),
+                            tint = Color(0xFF141416).copy(alpha = 0.62f),
+                            swell = false,
+                            // No lens: bending the busy page under a long thin bar smears it.
+                            bend = false,
+                        )
+                    } else {
+                        Modifier
+                    },
+                )
                 .padding(start = 10.dp, end = 12.dp),
         ) {
             val controlsMaxWidth = maxWidth * 0.5f
@@ -349,8 +362,9 @@ fun ExpressiveMiniPlayer(
                                             playbackActionIcon
                                                 ?: if (isPlaying) MetrolistIcons.Rounded.Pause else MetrolistIcons.Rounded.PlayArrow,
                                         description = playLabel,
-                                        background = if (glassy) scheme.onSurface else scheme.primary,
-                                        tint = if (glassy) scheme.surface else scheme.onPrimary,
+                                        // AllanK look: on glass the pause button is a bare white icon, like the mockup.
+                                        background = if (glassy) Color.Transparent else scheme.primary,
+                                        tint = if (glassy) scheme.onSurface else scheme.onPrimary,
                                         enabled = playbackEnabled,
                                         onClick = onTogglePlay,
                                     )

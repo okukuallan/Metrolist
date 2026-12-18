@@ -508,7 +508,8 @@ fun LibraryContent(
                 if (!isGridView) {
                     GridCells.Fixed(1)
                 } else if (useGridItemSize) {
-                    pinchColumns.takeIf { it > 0 }?.let { GridCells.Fixed(it) } ?: currentGridCells()
+                    // AllanK mockup: two big tiles a row on phones unless the user pinched to another size.
+                    pinchColumns.takeIf { it > 0 }?.let { GridCells.Fixed(it) } ?: if (!useDesktopUi) LibraryGridCells(2) else currentGridCells()
                 } else {
                     LibraryGridCells(gridColumns)
                 },
@@ -1023,7 +1024,12 @@ private fun LibraryHeader(
                                 contentPadding = PaddingValues(0.dp),
                                 colors =
                                     ToggleButtonDefaults.colors(
-                                        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                                        containerColor =
+                                            if (com.metrolist.shared.utils.isDesktop) {
+                                                MaterialTheme.colorScheme.surfaceContainerHigh
+                                            } else {
+                                                MaterialTheme.colorScheme.onSurface.copy(alpha = 0.10f)
+                                            },
                                         contentColor = MaterialTheme.colorScheme.onSurface,
                                         checkedContainerColor = MaterialTheme.colorScheme.onSurface,
                                         checkedContentColor = MaterialTheme.colorScheme.surface,

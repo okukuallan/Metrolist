@@ -2,6 +2,7 @@
 
 package com.metrolist.shared.ui.listentogether
 
+import com.metrolist.shared.ui.theme.WindowShell
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
@@ -160,9 +161,9 @@ private fun SettingsSubScreenItemRow(
     val isFocused by interactionSource.collectIsFocusedAsState()
     val backgroundColor by animateColorAsState(
         if (isPressed || isFocused) {
-            MaterialTheme.colorScheme.surfaceContainerHigh
+            WindowShell.card(MaterialTheme.colorScheme.surfaceContainerHigh)
         } else {
-            MaterialTheme.colorScheme.surfaceContainer
+            WindowShell.card(MaterialTheme.colorScheme.surfaceContainer)
         },
     )
 

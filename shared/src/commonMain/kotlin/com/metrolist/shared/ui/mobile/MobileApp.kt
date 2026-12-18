@@ -1248,7 +1248,7 @@ fun MobileApp(
                                             )
                                         }
 
-                                        MobileHomeShuffleFab(
+                                        if (!useFloatingNavBar) MobileHomeShuffleFab(
                                             visibleState = showFloatingActions,
                                             onShuffle = {
                                                 val songs = homeState.loadedHomeSongs().filter(isHomeItemEnabled)

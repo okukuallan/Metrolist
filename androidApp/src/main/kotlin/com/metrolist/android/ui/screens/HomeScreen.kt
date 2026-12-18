@@ -65,6 +65,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.metrolist.shared.settings.Settings
 import com.metrolist.android.LocalMiniPlayerBottomInset
 import com.metrolist.android.LocalStartupPresentation
 import com.metrolist.android.playback.LocalPlayerConnection
@@ -439,7 +440,8 @@ fun HomeScreen(
             homeContent()
         }
 
-        if (!isTv) {
+        // AllanK look: Home has no floating buttons; song recognition lives in Search.
+        if (!isTv && !Settings.shared.floatingNavBar) {
             HomeFloatingActions(
                 visibleState = showFloatingActions,
                 bottomInsetState = floatingActionsBottomInset,

@@ -2,6 +2,7 @@
 
 package com.metrolist.shared.ui.wrapped
 
+import androidx.compose.ui.graphics.Color
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -95,8 +96,16 @@ private fun WrappedHomeCardContent(
 ) {
     val c = MaterialTheme.colorScheme
     val dark = c.surface.luminance() < 0.5f
-    val container = if (dark) c.primaryContainer else c.primaryFixed
-    val content = if (dark) c.onPrimaryContainer else c.onPrimaryFixed
+    // AllanK look: a faint glass card with a lit rim instead of a solid tonal block.
+    val container =
+        if (com.metrolist.shared.ui.theme.WindowShell.isGlass) {
+            com.metrolist.shared.ui.theme.WindowShell.card(c.surfaceContainer)
+        } else if (dark) {
+            Color.White.copy(alpha = 0.08f)
+        } else {
+            Color.Black.copy(alpha = 0.05f)
+        }
+    val content = c.onSurface
     val badge = if (dark) c.tertiary else c.tertiaryFixedDim
     val onBadge = if (dark) c.onTertiary else c.onTertiaryFixed
     val playback = LocalPlaybackController.current
@@ -110,6 +119,7 @@ private fun WrappedHomeCardContent(
         shape = RoundedCornerShape(28.dp),
         color = container,
         contentColor = content,
+        border = androidx.compose.foundation.BorderStroke(1.dp, (if (dark) Color.White else Color.Black).copy(alpha = 0.10f)),
     ) {
         Row(
             Modifier.padding(16.dp),

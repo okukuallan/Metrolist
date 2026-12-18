@@ -5,6 +5,7 @@
 
 package com.metrolist.shared.ui.components
 
+import com.metrolist.shared.ui.theme.WindowShell
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -102,7 +103,7 @@ fun HistoryFilterBar(
 
     val searchBarColors =
         SearchBarDefaults.colors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+            containerColor = WindowShell.pane(MaterialTheme.colorScheme.surfaceContainerHigh),
         )
 
     Column(

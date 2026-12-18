@@ -2309,7 +2309,7 @@ internal fun ActiveLyricsLine(
                             positionProvider = { lyricsPositionState.value },
                             lineEndTimeMs = displayedLineEndTime,
                             isPlaying = isPlaying,
-                            textColor = if (hasBackground) Color.White else resolveLyricsTextColor(textColor),
+                            textColor = if (hasBackground || textColor == Color.White) Color.White else resolveLyricsTextColor(textColor),
                             useFixedTone = false,
                             lyricStyle = style,
                             textMeasurer = rememberTextMeasurer(),

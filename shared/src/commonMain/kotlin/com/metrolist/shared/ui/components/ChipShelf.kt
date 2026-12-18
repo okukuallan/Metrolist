@@ -148,7 +148,13 @@ fun ExpressiveFilterChip(
         shapes = ToggleButtonDefaults.shapesFor(ButtonDefaults.ExtraSmallContainerHeight),
         colors =
             ToggleButtonDefaults.colors(
-                containerColor = WindowShell.pane(MaterialTheme.colorScheme.surfaceContainer),
+                // AllanK mockup: phones get faint glass chips; the desktop window keeps its own glass hook.
+                containerColor =
+                    if (com.metrolist.shared.utils.isDesktop) {
+                        WindowShell.pane(MaterialTheme.colorScheme.surfaceContainer)
+                    } else {
+                        MaterialTheme.colorScheme.onSurface.copy(alpha = 0.10f)
+                    },
                 contentColor = MaterialTheme.colorScheme.onSurface,
                 checkedContainerColor = MaterialTheme.colorScheme.onSurface,
                 checkedContentColor = MaterialTheme.colorScheme.surface.copy(alpha = 1f),

@@ -75,6 +75,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.remove_recent_search_action
+import com.metrolist.shared.generated.resources.search
 import com.metrolist.shared.model.AlbumItem
 import com.metrolist.shared.model.SearchFilter
 import com.metrolist.shared.model.SongItem
@@ -241,6 +242,7 @@ fun SearchBar(
     onRemoveHistoryItem: (String) -> Unit = {},
 ) {
     val isTv = LocalIsTv.current
+    val searchTitle = stringResource(Res.string.search)
     val textFieldState = rememberTextFieldState(initialText = query)
     val searchBarState = rememberSearchBarState(initialValue = SearchBarValue.Expanded)
     val currentQuery by rememberUpdatedState(query)
@@ -275,10 +277,19 @@ fun SearchBar(
         val isWide = maxWidth > 480.dp
 
         if (!isWide && !isTv) {
+            // AllanK mockup: a big "Search" title over a smoked-glass field.
             val searchBarColors =
                 SearchBarDefaults.colors(
-                    containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                    containerColor = Color.White.copy(alpha = 0.09f),
                 )
+            androidx.compose.foundation.layout.Column {
+            Text(
+                text = searchTitle,
+                style = MaterialTheme.typography.displaySmall,
+                fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
+                color = MaterialTheme.colorScheme.onSurface,
+                modifier = Modifier.padding(start = 4.dp, top = 8.dp, bottom = 12.dp),
+            )
             Surface(
                 shape = SearchBarDefaults.inputFieldShape,
                 content = {
@@ -292,21 +303,11 @@ fun SearchBar(
                                 .focusRequester(focusRequester),
                         placeholder = { Text(text = placeholder, maxLines = 1, overflow = TextOverflow.Clip) },
                         leadingIcon = {
-                            if (isQuerySubmitted) {
-                                IconButton(onClick = onBack, modifier = Modifier.size(48.dp), shapes = IconButtonDefaults.shapes()) {
-                                    Icon(
-                                        imageVector = MetrolistIcons.AutoMirrored.Filled.ArrowBack,
-                                        contentDescription = backLabel,
-                                        modifier = Modifier.size(24.dp),
-                                    )
-                                }
-                            } else {
-                                Icon(
-                                    imageVector = MetrolistIcons.Default.Search,
-                                    contentDescription = null,
-                                    modifier = Modifier.size(24.dp),
-                                )
-                            }
+                            Icon(
+                                imageVector = MetrolistIcons.Default.Search,
+                                contentDescription = null,
+                                modifier = Modifier.size(24.dp),
+                            )
                         },
                         trailingIcon = {
                             if (query.isNotEmpty()) {
@@ -332,9 +333,11 @@ fun SearchBar(
                 },
                 modifier = Modifier.fillMaxWidth(),
                 color = searchBarColors.containerColor,
+                border = androidx.compose.foundation.BorderStroke(1.dp, Color.White.copy(alpha = 0.14f)),
                 tonalElevation = 0.dp,
                 shadowElevation = 0.dp,
             )
+            }
         } else {
             val barHeight = if (isTv) 48.dp else 40.dp
             val iconSize = 18.dp

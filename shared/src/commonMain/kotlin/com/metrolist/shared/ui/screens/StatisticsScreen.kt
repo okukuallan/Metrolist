@@ -2,6 +2,7 @@
 
 package com.metrolist.shared.ui.screens
 
+import com.metrolist.shared.ui.theme.WindowShell
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.EnterExitState
@@ -361,8 +362,8 @@ fun StatisticsScreen(
                                 },
                                 colors =
                                     TopAppBarDefaults.topAppBarColors(
-                                        containerColor = MaterialTheme.colorScheme.surface,
-                                        scrolledContainerColor = MaterialTheme.colorScheme.surfaceContainer,
+                                        containerColor = WindowShell.bar(MaterialTheme.colorScheme.surface),
+                                        scrolledContainerColor = WindowShell.bar(MaterialTheme.colorScheme.surfaceContainer),
                                     ),
                                 scrollBehavior = scrollBehavior,
                             )
@@ -645,6 +646,10 @@ private fun PeriodButtons(
                             onCheckedChange = { onSelected(period) },
                             interactionSource = interactions,
                             shapes = shapes,
+                            colors =
+                                androidx.compose.material3.ToggleButtonDefaults.colors(
+                                    containerColor = WindowShell.pane(MaterialTheme.colorScheme.surfaceContainer),
+                                ),
                             modifier = Modifier.animateWidth(interactions).tvFocusHighlight(shapes.shape),
                         ) {
                             Text(labels[index], maxLines = 1, softWrap = false)
@@ -677,7 +682,7 @@ private fun StatisticsCard(
         )
         Card(
             shape = ComponentShapes.CardShape,
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
+            colors = CardDefaults.cardColors(containerColor = WindowShell.card(MaterialTheme.colorScheme.surfaceContainer)),
         ) {
             Column(Modifier.padding(16.dp)) { content() }
         }
@@ -730,7 +735,7 @@ private fun SummaryCard(
     Card(
         modifier = modifier,
         shape = MaterialTheme.shapes.extraSmall,
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHighest),
+        colors = CardDefaults.cardColors(containerColor = WindowShell.card(MaterialTheme.colorScheme.surfaceContainerHighest)),
     ) {
         Column(Modifier.padding(14.dp)) {
             Text(label, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -856,7 +861,7 @@ fun StatisticsDetailScreen(
                         Modifier
                             .fillMaxWidth()
                             .clip(shape)
-                            .background(MaterialTheme.colorScheme.surfaceContainer)
+                            .background(WindowShell.card(MaterialTheme.colorScheme.surfaceContainer))
                             .artworkMenuActions(openMenu?.let { { it(item) } })
                             .combinedClickable(
                                 enabled = !isLoading && item.isClickable,

@@ -7,6 +7,7 @@
 
 package com.metrolist.shared.ui.screens
 
+import com.metrolist.shared.ui.theme.WindowShell
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.EnterExitState
@@ -66,6 +67,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -676,7 +678,7 @@ private fun RecentSearchItemCard(
                 Modifier
                     .squareArtworkSlot(cardSize - inset * 2, item.thumbnailAspectRatio)
                     .clip(ComponentShapes.ThumbnailShape)
-                    .background(MaterialTheme.colorScheme.surfaceContainerHigh),
+                    .background(WindowShell.card(MaterialTheme.colorScheme.surfaceContainerHigh)),
             contentAlignment = Alignment.Center,
         ) {
             if (item is PlaylistItem) {
@@ -821,7 +823,7 @@ private fun SearchSuggestionRow(
 
     Surface(
         shape = shape,
-        color = MaterialTheme.colorScheme.surfaceContainerLow,
+        color = WindowShell.card(MaterialTheme.colorScheme.surfaceContainerLow),
         modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp),
     ) {
         Row(
@@ -850,7 +852,7 @@ private fun SearchSuggestionRow(
         ) {
             Surface(
                 shape = RoundedCornerShape(100.dp),
-                color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                color = WindowShell.card(MaterialTheme.colorScheme.surfaceContainerHigh),
                 modifier = Modifier.size(32.dp),
             ) {
                 Box(contentAlignment = Alignment.Center) {
@@ -904,7 +906,7 @@ private fun SearchRecommendationRow(
 
     Surface(
         shape = shape,
-        color = MaterialTheme.colorScheme.surfaceContainerLow,
+        color = WindowShell.card(MaterialTheme.colorScheme.surfaceContainerLow),
         modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp),
     ) {
         Row(
@@ -924,7 +926,7 @@ private fun SearchRecommendationRow(
                         .squareArtworkSlot(52.dp, item.thumbnailAspectRatio)
                         .clipToBounds()
                         .clip(artworkShape)
-                        .background(MaterialTheme.colorScheme.surfaceContainerHigh),
+                        .background(WindowShell.card(MaterialTheme.colorScheme.surfaceContainerHigh)),
                 contentAlignment = Alignment.Center,
             ) {
                 if (item is PlaylistItem) {
@@ -1267,10 +1269,13 @@ private fun TopResultCard(
                 .fillMaxWidth()
                 .padding(horizontal = 12.dp),
         shape = RoundedCornerShape(24.dp),
-        color = MaterialTheme.colorScheme.surfaceContainer,
+        color = if (isDesktop) WindowShell.card(MaterialTheme.colorScheme.surfaceContainer) else Color.White.copy(alpha = 0.08f),
+        border = if (isDesktop) null else androidx.compose.foundation.BorderStroke(1.dp, Color.White.copy(alpha = 0.12f)),
     ) {
         Box(modifier = Modifier.fillMaxWidth()) {
-            if (mainItem.thumbnail != null) {
+            // On the window glass the blurred cover paints an opaque block, so the card stays plain glass there.
+            // Phones use the AllanK plain glass card; the blurred cover stays on the solid desktop window.
+            if (mainItem.thumbnail != null && !WindowShell.isGlass && isDesktop) {
                 if (!supportsNativeBlur()) {
                     BlurredArtworkBackground(
                         url = mainItem.thumbnail,
@@ -1294,7 +1299,7 @@ private fun TopResultCard(
                         Modifier
                             .matchParentSize()
                             .background(
-                                MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 0.66f),
+                                WindowShell.card(MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 0.66f)),
                             ),
                 )
             }
@@ -1327,7 +1332,7 @@ private fun TopResultCard(
                                     Modifier
                                         .size(if (isWide) 140.dp else 100.dp)
                                         .clip(artistArtworkShape(mainItem.id))
-                                        .background(MaterialTheme.colorScheme.surfaceContainerHigh),
+                                        .background(WindowShell.card(MaterialTheme.colorScheme.surfaceContainerHigh)),
                                 contentAlignment = Alignment.Center,
                             ) {
                                 if (mainItem.thumbnail != null) {
@@ -1387,7 +1392,7 @@ private fun TopResultCard(
                                             Modifier
                                                 .size(48.dp),
                                         shape = CircleShape,
-                                        color = MaterialTheme.colorScheme.surfaceContainerHighest,
+                                        color = WindowShell.card(MaterialTheme.colorScheme.surfaceContainerHighest),
                                         contentColor = MaterialTheme.colorScheme.onSurface,
                                         border =
                                             androidx.compose.foundation.BorderStroke(
@@ -1465,7 +1470,7 @@ private fun TopResultCard(
                                         Modifier
                                             .size(56.dp)
                                             .clip(artistArtworkShape(mainItem.id))
-                                            .background(MaterialTheme.colorScheme.surfaceContainerHigh),
+                                            .background(WindowShell.card(MaterialTheme.colorScheme.surfaceContainerHigh)),
                                     contentAlignment = Alignment.Center,
                                 ) {
                                     if (mainItem.thumbnail != null) {
@@ -1547,7 +1552,7 @@ private fun TopResultCard(
                                             Modifier
                                                 .size(if (isWide) 120.dp else 80.dp)
                                                 .clip(RoundedCornerShape(uiEnhanced(6.dp, 12.dp)))
-                                                .background(MaterialTheme.colorScheme.surfaceContainerHigh),
+                                                .background(WindowShell.card(MaterialTheme.colorScheme.surfaceContainerHigh)),
                                         contentAlignment = Alignment.Center,
                                     ) {
                                         if (mainItem is PlaylistItem) {
@@ -1731,7 +1736,7 @@ private fun TopResultCard(
                                     Surface(
                                         onClick = onPlay,
                                         enabled = podcastActions?.isLoading != true,
-                                        modifier = Modifier.height(36.dp).weight(1f),
+                                        modifier = Modifier.height(42.dp).weight(1f),
                                         shape = RoundedCornerShape(100.dp),
                                         color = MaterialTheme.colorScheme.onSurface,
                                         contentColor = MaterialTheme.colorScheme.surface.copy(alpha = 1f),
@@ -1746,27 +1751,22 @@ private fun TopResultCard(
                                             Text(text.play, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
                                         }
                                     }
+                                    // AllanK look: Save is a round glass button beside the white Play pill.
                                     Surface(
                                         onClick = onSave,
                                         enabled = canSave,
-                                        modifier = Modifier.height(36.dp).weight(1f),
-                                        shape = RoundedCornerShape(100.dp),
-                                        color = MaterialTheme.colorScheme.surfaceContainerHighest,
+                                        modifier = Modifier.size(42.dp),
+                                        shape = CircleShape,
+                                        color = Color.White.copy(alpha = 0.12f),
                                         contentColor = MaterialTheme.colorScheme.onSurface,
-                                        border =
-                                            androidx.compose.foundation.BorderStroke(
-                                                1.dp,
-                                                MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f),
-                                            ),
+                                        border = androidx.compose.foundation.BorderStroke(1.dp, Color.White.copy(alpha = 0.16f)),
                                     ) {
-                                        Row(
-                                            modifier = Modifier.fillMaxSize(),
-                                            verticalAlignment = Alignment.CenterVertically,
-                                            horizontalArrangement = Arrangement.Center,
-                                        ) {
-                                            Icon(MetrolistIcons.AutoMirrored.Outlined.PlaylistAdd, null, modifier = Modifier.size(18.dp))
-                                            Spacer(Modifier.width(8.dp))
-                                            Text(saveLabel, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
+                                        Box(contentAlignment = Alignment.Center) {
+                                            Icon(
+                                                MetrolistIcons.AutoMirrored.Outlined.PlaylistAdd,
+                                                contentDescription = saveLabel,
+                                                modifier = Modifier.size(20.dp),
+                                            )
                                         }
                                     }
                                 }
@@ -1812,7 +1812,7 @@ private fun TopResultItem(
                 Modifier
                     .squareArtworkSlot(56.dp, item.thumbnailAspectRatio)
                     .clip(RoundedCornerShape(uiEnhanced(6.dp, 12.dp)))
-                    .background(MaterialTheme.colorScheme.surfaceContainerHigh),
+                    .background(WindowShell.card(MaterialTheme.colorScheme.surfaceContainerHigh)),
             contentAlignment = Alignment.Center,
         ) {
             if (item is PlaylistItem) {
@@ -2264,7 +2264,7 @@ private fun NoResultsFound(
         ) {
             Surface(
                 shape = ComponentShapes.AlbumArtShape,
-                color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                color = WindowShell.card(MaterialTheme.colorScheme.surfaceContainerHigh),
                 modifier = Modifier.size(width = 136.dp, height = 112.dp).rotate(-45f),
             ) {
                 Box(

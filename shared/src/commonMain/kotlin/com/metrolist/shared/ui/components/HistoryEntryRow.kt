@@ -2,6 +2,7 @@
 
 package com.metrolist.shared.ui.components
 
+import com.metrolist.shared.ui.theme.WindowShell
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -121,8 +122,8 @@ fun HistoryEntryRow(
         color =
             when {
                 isSelected -> MaterialTheme.colorScheme.primaryContainer
-                isSelectMode -> MaterialTheme.colorScheme.surfaceContainerLow
-                else -> MaterialTheme.colorScheme.surfaceContainerHigh
+                isSelectMode -> WindowShell.card(MaterialTheme.colorScheme.surfaceContainerLow)
+                else -> WindowShell.card(MaterialTheme.colorScheme.surfaceContainerHigh)
             },
     ) {
         Row(

@@ -2,6 +2,7 @@
 
 package com.metrolist.shared.ui.listentogether
 
+import com.metrolist.shared.ui.theme.WindowShell
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -656,7 +657,7 @@ fun ListenTogetherServerScreen(
                     Surface(
                         modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
                         shape = GroupShape,
-                        color = MaterialTheme.colorScheme.surfaceContainer,
+                        color = WindowShell.card(MaterialTheme.colorScheme.surfaceContainer),
                     ) {
                         ServerRow(
                             server = server,
@@ -904,7 +905,7 @@ fun ListenTogetherLogsScreen(
         Surface(
             modifier = Modifier.fillMaxWidth().heightIn(max = 560.dp),
             shape = GroupShape,
-            color = MaterialTheme.colorScheme.surfaceContainer,
+            color = WindowShell.card(MaterialTheme.colorScheme.surfaceContainer),
         ) {
             Text(
                 text = logText.ifBlank { stringResource(Res.string.listen_together_no_logs) },
@@ -1230,7 +1231,7 @@ private fun UsernameRow(
         Surface(
             modifier = Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(24.dp),
-            color = MaterialTheme.colorScheme.surfaceContainer,
+            color = WindowShell.card(MaterialTheme.colorScheme.surfaceContainer),
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp),
@@ -1339,7 +1340,7 @@ private fun HostJoinTabs(
             Modifier
                 .fillMaxWidth()
                 .clip(RoundedCornerShape(32.dp))
-                .background(MaterialTheme.colorScheme.surfaceContainer)
+                .background(WindowShell.card(MaterialTheme.colorScheme.surfaceContainer))
                 .padding(4.dp),
         horizontalArrangement = Arrangement.spacedBy(4.dp),
     ) {
@@ -1497,7 +1498,7 @@ private fun RoomCodeInput(
                                             .height(cellHeight)
                                             .clip(RoundedCornerShape(14.dp))
                                             .background(
-                                                if (isActive) MaterialTheme.colorScheme.surfaceContainerHigh else Color.Transparent,
+                                                if (isActive) WindowShell.card(MaterialTheme.colorScheme.surfaceContainerHigh) else Color.Transparent,
                                             ).border(if (isActive) 2.dp else 1.dp, borderColor, RoundedCornerShape(14.dp)),
                                     contentAlignment = Alignment.Center,
                                 ) {
@@ -1801,7 +1802,7 @@ private fun NowPlayingCard(
     Surface(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(28.dp),
-        color = MaterialTheme.colorScheme.surfaceContainer,
+        color = WindowShell.card(MaterialTheme.colorScheme.surfaceContainer),
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
     ) {
         Column(
@@ -1900,8 +1901,8 @@ private fun ListenTogetherScaffold(
     }
     val colors =
         TopAppBarDefaults.topAppBarColors(
-            containerColor = MaterialTheme.colorScheme.surface,
-            scrolledContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+            containerColor = WindowShell.bar(MaterialTheme.colorScheme.surface),
+            scrolledContainerColor = WindowShell.bar(MaterialTheme.colorScheme.surfaceContainerHigh),
         )
     Scaffold(
         modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
@@ -1958,7 +1959,7 @@ private fun RoomCodeCard(
     Surface(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(28.dp),
-        color = MaterialTheme.colorScheme.surfaceContainer,
+        color = WindowShell.card(MaterialTheme.colorScheme.surfaceContainer),
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
     ) {
         Column(
@@ -2001,7 +2002,7 @@ private fun ConnectedUsersCard(
     Surface(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(24.dp),
-        color = MaterialTheme.colorScheme.surfaceContainerLowest,
+        color = WindowShell.card(MaterialTheme.colorScheme.surfaceContainerLowest),
     ) {
         Row(
             modifier =
@@ -2230,7 +2231,7 @@ private fun PendingActionRow(
                     topEnd = PendingInnerRadius,
                     bottomEnd = PendingInnerRadius,
                 ),
-            color = MaterialTheme.colorScheme.surfaceContainerLowest,
+            color = WindowShell.card(MaterialTheme.colorScheme.surfaceContainerLowest),
         ) {
             Row(
                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),

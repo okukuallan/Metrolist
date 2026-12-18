@@ -418,6 +418,26 @@ fun <T> AdaptiveNavigationScaffold(
                             content = content,
                         )
                     }
+                    if (floatingBar && navigationVisible) {
+                        // AllanK look: the page fades to black under the floating dock and mini player.
+                        // The theme's background can be see-through (the shell paints its own), so fade to a real colour.
+                        val surface = MaterialTheme.colorScheme.surface
+                        val fade = if (surface.red + surface.green + surface.blue < 1.5f) Color.Black else surface.copy(alpha = 1f)
+                        Box(
+                            Modifier
+                                .align(Alignment.BottomCenter)
+                                .fillMaxWidth()
+                                .height(230.dp)
+                                .background(
+                                    androidx.compose.ui.graphics.Brush.verticalGradient(
+                                        0f to fade.copy(alpha = 0f),
+                                        0.4f to fade.copy(alpha = 0.9f),
+                                        0.7f to fade,
+                                        1f to fade,
+                                    ),
+                                ),
+                        )
+                    }
                     if (floatingBar) {
                         // Keep reporting zero height after the exit removes the animated bar.
                         Box(

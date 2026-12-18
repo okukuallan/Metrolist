@@ -134,7 +134,7 @@ fun ColorScheme.onWindowGlass(dark: Boolean): ColorScheme {
         surfaceDim = ink.copy(alpha = washAlpha),
         // Menus (Material's dropdown groups) draw on the low containers, so those stay solid.
         // The selected sidebar item and tonal buttons become light glass; grey labels turn near-white to read on it.
-        secondaryContainer = if (dark) Color.White.copy(alpha = 0.20f) else Color.White.copy(alpha = 0.6f),
+        secondaryContainer = if (dark) Color.White.copy(alpha = 0.20f) else Color.White.copy(alpha = 0.38f),
         onSurfaceVariant = if (dark) Color.White.copy(alpha = 0.82f) else Color.Black.copy(alpha = 0.7f),
     )
 }
