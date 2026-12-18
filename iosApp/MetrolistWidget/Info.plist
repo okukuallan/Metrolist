@@ -19,7 +19,7 @@
 	<key>CFBundleShortVersionString</key>
 	<string>METROLIST_VERSION</string>
 	<key>CFBundleVersion</key>
-	<string>METROLIST_VERSION</string>
+	<string>$(CURRENT_PROJECT_VERSION)</string>
 	<key>MetrolistWidgetAppGroupIdentifier</key>
 	<string>$(METROLIST_APP_GROUP_ID)</string>
 	<key>NSExtension</key>
