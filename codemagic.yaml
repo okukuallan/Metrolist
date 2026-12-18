@@ -1,0 +1,17 @@
+# Codemagic, used only to borrow a Mac for the one-time Xcode Cloud setup.
+# Start this workflow with "Enable SSH/VNC access" ticked, connect with a VNC client,
+# set up Xcode Cloud in Xcode, then cancel the build. No app is built here.
+workflows:
+  remote-mac:
+    name: Remote Mac for Xcode Cloud setup
+    instance_type: mac_mini_m2
+    max_build_duration: 60
+    environment:
+      xcode: latest
+    scripts:
+      - name: Show Xcode and keep the Mac available
+        script: |
+          xcodebuild -version
+          echo "Project: $CM_BUILD_DIR/iosApp/iosApp.xcodeproj"
+          echo "Connect over VNC, set up Xcode Cloud, then cancel this build."
+          sleep 3300

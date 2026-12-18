@@ -253,7 +253,7 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
-			shellScript = "set -e\ncd \"$SRCROOT/..\"\nbash scripts/ios_version.sh \"$DERIVED_FILE_DIR/MetrolistVersion.h\"\n./gradlew :shared:embedAndSignAppleFrameworkForXcode\n";
+			shellScript = "set -e\nif [ -f \"$HOME/.metrolist-ci-env\" ]; then . \"$HOME/.metrolist-ci-env\"; fi\ncd \"$SRCROOT/..\"\nbash scripts/ios_version.sh \"$DERIVED_FILE_DIR/MetrolistVersion.h\"\n./gradlew :shared:embedAndSignAppleFrameworkForXcode\n";
 		};
 		B7E1C0A2D3F44E5A9C6B8D10 /* Generate version header */ = {
 			isa = PBXShellScriptBuildPhase;
